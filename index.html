@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Happy Birthday, Greek Mama</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Greek Mama">
+<meta name="theme-color" content="#030a1e">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="A birthday card for Greek Mama">
+<meta property="og:description" content="Tap to open your card.">
+<meta property="og:image" content="https://wolflineai.github.io/greek-mama/og.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Cinzel";src:url(fonts/cinzel.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-italic.woff2) format("woff2");font-style:italic;font-weight:400 700;font-display:swap}
+:root{--ink:#16254d;--lapis:#0a1f5c;--night:#030a1e;--gold:#e9c46a;--gold-deep:#a8771c;--marble:#f6f3ec;
+  --display:"Cinzel","Trajan Pro","Palatino",Georgia,serif;--hand:"Cormorant Garamond","Baskerville","Palatino",Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--night);overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--hand);color:var(--ink);-webkit-text-size-adjust:100%}
+#safe{position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#stage{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 30%,#0c1f55 0%,#050d2a 55%,#02061a 100%);touch-action:none}
+#card{position:relative;overflow:hidden;background:var(--night);user-select:none;-webkit-user-select:none}
+#card.framed{border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(233,196,106,.25)}
+#gl,#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fx{pointer-events:none}
+#card.nogl{background:linear-gradient(180deg,#0b2466,#061238);box-shadow:inset 0 0 0 6px var(--gold-deep),inset 0 0 0 9px #0b2466,inset 0 0 0 12px var(--gold)}
+#card.nogl #panel{background:#fff;border-radius:3px}
+#turn{display:none}
+@media (orientation:landscape) and (max-height:480px){#turn{display:grid;position:fixed;inset:0;z-index:60;place-items:center;background:#030a1e;color:#f4e3ad;font-family:var(--display);font-size:17px;letter-spacing:.06em;text-align:center;padding:24px}}
+
+/* inscription above the temple */
+#title{position:absolute;text-align:center;pointer-events:none;z-index:3}
+#title>*{margin:0}
+.hb{font-family:var(--display);font-weight:600;letter-spacing:.34em;margin-right:-.34em !important;line-height:1.3;filter:drop-shadow(0 1px 0 rgba(60,36,4,.9))}
+.gm{font-family:var(--display);font-weight:800;letter-spacing:.035em;line-height:1.08;white-space:nowrap;
+  filter:drop-shadow(0 1px 0 #6b4508) drop-shadow(0 2px 3px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(255,205,96,.28))}
+.verse{font-family:var(--hand);font-style:italic;font-weight:500;color:#f4e3ad;line-height:1.2;margin-top:.28em !important;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+.ref{font-family:var(--display);font-weight:500;color:#d9bb6c;letter-spacing:.14em;line-height:1.5;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.ch{display:inline-block;white-space:pre;color:transparent;-webkit-text-fill-color:transparent;
+  background:linear-gradient(180deg,#fff7d6 0%,#f8de8c 20%,#d7a43c 46%,#fff1b4 54%,#b47b1b 76%,#efce72 100%);
+  -webkit-background-clip:text;background-clip:text}
+.w{display:inline-block}
+/* everything waits for the doors */
+#title .ch,#title .w,#msg .w{opacity:0}
+.opened #title .ch{animation:rise .9s cubic-bezier(.2,.8,.2,1) both,glint 6.5s ease-in-out infinite;animation-delay:calc(1.05s + var(--i)*55ms),calc(3.4s + var(--i)*95ms)}
+.opened #title .w{animation:ink .9s ease both;animation-delay:calc(2.1s + var(--i)*70ms)}
+.opened #title .ref .w{animation-delay:calc(2.7s + var(--i)*30ms)}
+.opened #msg .w{animation:ink 1s ease both;animation-delay:calc(2.9s + var(--i)*var(--step,45ms))}
+#card.still #title .ch{opacity:1;animation:glint 6.5s ease-in-out infinite;animation-delay:calc(var(--i)*95ms)}
+#card.still #title .w,#card.still #msg .w{opacity:1;animation:none}
+@keyframes rise{from{opacity:0;transform:translateY(.45em) scale(.92);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes ink{from{opacity:0;transform:translateY(.3em);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes glint{0%,86%,100%{filter:brightness(1)}92%{filter:brightness(1.55)}}
+
+/* the white panel */
+#panel{position:absolute;z-index:3;display:flex}
+#msg,#edit{flex:1;width:100%;margin:0;border:0;background:transparent;color:var(--ink);font-family:var(--hand);font-style:italic;font-weight:500;
+  font-size:var(--fs,21px);line-height:1.32;text-align:center;padding:14px 13px 10px}
+#msg{display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;white-space:normal;overflow-wrap:anywhere}
+#msg>div{margin:auto 0}
+#edit{display:none;resize:none;outline:none;border-radius:2px;-webkit-appearance:none;appearance:none;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#edit::placeholder{color:#8b93ad;opacity:1}
+#edit:focus-visible{box-shadow:inset 0 0 0 1.5px rgba(168,119,28,.55)}
+.write #msg{visibility:hidden;position:absolute;inset:0}
+.write.opened #edit{display:block;animation:fade .8s ease 1.9s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* controls sit on the lower band like medallions */
+.ctl{position:absolute;z-index:6;left:50%;transform:translateX(-50%);border:0;cursor:pointer;font-family:var(--display);font-weight:700;color:#2a1a02;
+  background:radial-gradient(120% 140% at 30% 20%,#fff3c0 0%,#f1cf6e 35%,#b98420 78%,#8a5d10 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 -2px 3px rgba(90,55,5,.5) inset,0 3px 10px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .8s ease}
+.ctl:focus-visible,.sheet button:focus-visible,#seal:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#menuBtn{width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center}
+#menuBtn svg{width:20px;height:20px}
+#sendBtn{height:40px;border-radius:20px;padding:0 20px;font-size:13.5px;letter-spacing:.06em;white-space:nowrap}
+.view.ready #menuBtn,.write.ready #sendBtn{opacity:1;pointer-events:auto}
+.view #sendBtn,.write #menuBtn{display:none}
+
+/* doors and seal */
+#doors{position:absolute;inset:0;z-index:20;perspective:1500px;cursor:pointer}
+.leaf{position:absolute;top:0;bottom:0;width:50%;background-color:#0a1c50;background-repeat:no-repeat;backface-visibility:hidden;
+  transition:transform 2.1s cubic-bezier(.6,.02,.2,1) .35s,filter 2.1s ease .35s,opacity .5s ease 2s;will-change:transform}
+.leaf.l{left:0;transform-origin:left center;background-position:left top}
+.leaf.r{right:0;transform-origin:right center;background-position:right top}
+#doors.open{pointer-events:none}
+#doors.open .leaf.l{transform:rotateY(-104deg);filter:brightness(.45);opacity:0}
+#doors.open .leaf.r{transform:rotateY(104deg);filter:brightness(.45);opacity:0}
+#seal{position:absolute;left:50%;top:50%;width:min(50%,200px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));transition:transform .7s cubic-bezier(.3,0,.2,1),opacity .6s ease}
+#seal svg{width:100%;height:100%;display:block;animation:breathe 3.2s ease-in-out infinite}
+#seal text{font-family:var(--display);font-weight:700}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+#doors.open #seal{transform:translate(-50%,-50%) scale(1.7) rotate(18deg);opacity:0}
+#flash{position:absolute;inset:0;z-index:19;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 46%,rgba(255,246,210,.95) 0%,rgba(255,214,120,.4) 38%,rgba(255,214,120,0) 70%)}
+.opened #flash{animation:flash 2.2s ease-out .3s both}
+@keyframes flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+
+/* sheets */
+#shade{position:fixed;inset:0;z-index:40;background:rgba(2,6,24,.62);opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet{position:fixed;z-index:41;left:50%;bottom:0;width:min(100%,460px);transform:translate(-50%,105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(180deg,#fffdf7,#f3eee2);border-radius:18px 18px 0 0;border-top:3px solid var(--gold);padding:20px 20px calc(18px + env(safe-area-inset-bottom));
+  max-height:88vh;overflow-y:auto;font-family:var(--hand);color:var(--ink);box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+body.sheet-on #shade{opacity:1;pointer-events:auto}
+body.sheet-on .sheet{transform:translate(-50%,0)}
+.sheet h2{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.03em;margin:2px 0 8px;color:#0d2360}
+.sheet p,.sheet li{font-size:18.5px;line-height:1.35;margin:0 0 10px;font-style:italic;font-weight:500}
+.sheet ol{margin:0 0 12px;padding-left:22px}
+.sheet button{display:block;width:100%;min-height:50px;margin:0 0 10px;border-radius:12px;border:1.5px solid #0d2360;background:#fff;color:#0d2360;
+  font-family:var(--display);font-weight:700;font-size:14.5px;letter-spacing:.04em;cursor:pointer}
+.sheet button.main{background:linear-gradient(180deg,#16369a,#0b1f5e);color:#fbe7a6;border-color:#0b1f5e}
+.sheet button.quiet{border:0;background:none;min-height:40px;font-weight:600;color:#5a6588;margin:0}
+.sheet img{display:block;max-width:62%;max-height:46vh;margin:4px auto 12px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.sheet .note{font-size:16.5px;color:#4a5578}
+@media (prefers-reduced-motion:reduce){
+  .leaf{transition:opacity .6s ease}
+  #doors.open .leaf.l,#doors.open .leaf.r{transform:none}
+  .opened #title .ch,.opened #title .w,.opened #msg .w{animation:fade .6s ease .4s both}
+  #seal svg{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="safe"></div>
+<div id="stage">
+  <div id="card" class="view">
+    <canvas id="gl"></canvas>
+    <canvas id="fx"></canvas>
+    <div id="title">
+      <div class="hb" data-split="ch">HAPPY BIRTHDAY</div>
+      <h1 class="gm" data-split="ch">GREEK MAMA</h1>
+      <p class="verse" data-split="w">Her children arise up, and call her blessed</p>
+      <p class="ref" data-split="c">Proverbs 31:28</p>
+    </div>
+    <div id="panel">
+      <div id="msg" aria-live="polite"></div>
+      <textarea id="edit" maxlength="1500" autocapitalize="sentences" spellcheck="true" aria-label="Your message to Greek Mama" placeholder="Tap here and write your message to Greek Mama."></textarea>
+    </div>
+    <button id="menuBtn" class="ctl" aria-label="Save the card, keep it, or play Happy Birthday">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2a1a02" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+    </button>
+    <button id="sendBtn" class="ctl">Send to Mama</button>
+    <div id="flash"></div>
+    <div id="doors" role="button" aria-label="Open your birthday card">
+      <div class="leaf l"></div><div class="leaf r"></div>
+      <button id="seal" aria-label="Open your birthday card">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="sg" cx="34%" cy="26%" r="85%"><stop offset="0" stop-color="#fff6cc"/><stop offset=".32" stop-color="#f3d172"/><stop offset=".72" stop-color="#b98522"/><stop offset="1" stop-color="#7a5010"/></radialGradient>
+            <radialGradient id="sg2" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#17389e"/><stop offset="1" stop-color="#07153f"/></radialGradient>
+            <linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset=".5" stop-color="#e7bd55"/><stop offset="1" stop-color="#a8771c"/></linearGradient>
+            <path id="ring" d="M100 100 m-77 0 a77 77 0 1 1 154 0 a77 77 0 1 1 -154 0"/>
+          </defs>
+          <circle cx="100" cy="100" r="98" fill="url(#sg)"/>
+          <circle cx="100" cy="100" r="92" fill="none" stroke="#6d480c" stroke-width="1.2" opacity=".7"/>
+          <text font-size="13.2" fill="#3a2403"><textPath href="#ring" textLength="476" lengthAdjust="spacing">GOD GRANT YOU MANY YEARS ✦ FOR GREEK MAMA ✦</textPath></text>
+          <circle cx="100" cy="100" r="62" fill="url(#sg2)" stroke="#6d480c" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="57" fill="none" stroke="url(#sg3)" stroke-width="1.4"/>
+          <path d="M92 56 L108 56 L104.5 83.5 L134 80 L134 96 L104.5 92.5 L108 146 L92 146 L95.5 92.5 L66 96 L66 80 L95.5 83.5 Z" fill="url(#sg3)" stroke="#5c3b07" stroke-width=".8"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+<div id="turn">Turn your phone upright to see your card.</div>
+<div id="shade"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH"><div id="sheetBody"></div></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const card = $('#card'), glc = $('#gl'), fxc = $('#fx'), titleEl = $('#title'), panelEl = $('#panel');
+const msgEl = $('#msg'), editEl = $('#edit'), doors = $('#doors');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+
+/* ---------- the message travels inside the link, after the # ---------- */
+function enc(s){ const b = new TextEncoder().encode(s); let bin = ''; for (let i=0;i<b.length;i++) bin += String.fromCharCode(b[i]);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function dec(s){ try { s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '=';
+  const bin = atob(s), b = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) b[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(b); } catch(e){ return ''; } }
+
+let mode = 'view', text = '';
+(function pickMode(){
+  const h = location.hash;
+  if (h === '#write') { mode = 'write'; text = store.get('gm.draft') || ''; return; }
+  if (h.startsWith('#m=')) { text = dec(h.slice(3)).trim(); if (text) { store.set('gm.received', text); return; } }
+  text = store.get('gm.received') || 'Happy Birthday, Greek Mama.\n\nGod grant you many years.';
+})();
+card.classList.remove('view'); card.classList.add(mode);
+addEventListener('hashchange', () => location.reload());
+
+/* ---------- words become spans so they can appear one by one and be drawn into the picture ---------- */
+function splitInto(el, str, kind){
+  el.textContent = '';
+  let i = 0;
+  const lines = str.split('\n');
+  lines.forEach((line, li) => {
+    if (kind === 'ch' || kind === 'c') {
+      for (const ch of line) { const s = document.createElement('span'); s.className = kind === 'ch' ? 'ch' : 'w'; s.style.whiteSpace = 'pre'; s.textContent = ch; s.style.setProperty('--i', i++); el.append(s); }
+    } else {
+      line.split(/[ \t]+/).forEach((word, wi) => {
+        if (!word) return;
+        if (wi) el.append(' ');
+        const s = document.createElement('span'); s.className = 'w'; s.textContent = word; s.style.setProperty('--i', i++); el.append(s);
+      });
+    }
+    if (li < lines.length - 1) el.append(document.createElement('br'));
+  });
+  return i;
+}
+titleEl.querySelectorAll('[data-split]').forEach(el => splitInto(el, el.textContent, el.dataset.split));
+let shownText = null;
+function renderMessage(){
+  if (text === shownText) return;
+  shownText = text;
+  msgEl.textContent = '';
+  const inner = document.createElement('div');
+  const n = splitInto(inner, text, 'w');
+  inner.style.setProperty('--step', Math.max(12, Math.min(45, 4200 / Math.max(n,1))) + 'ms');
+  msgEl.append(inner);
+}
+
+/* ---------- layout: one set of numbers drives the picture and the words ---------- */
+let L = null, dpr = 1;
+function safeInsets(){ const cs = getComputedStyle($('#safe')); return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 }; }
+function layout(){
+  const vw = innerWidth, vh = innerHeight, framed = vw / vh > 0.74;
+  let W = vw, H = vh;
+  if (framed) { H = Math.max(380, vh - 28); W = Math.round(Math.min(vw - 28, H * 0.54)); }
+  card.style.width = W + 'px'; card.style.height = H + 'px'; card.classList.toggle('framed', framed);
+  const ins = framed ? { top: 0, bottom: 0 } : safeInsets();
+  const c = clamp(W / 88, 4, 7), F = 11.6 * c;
+  const frame = [0, ins.top, W, H - ins.bottom * 0.55];
+  const I = [F, frame[1] + F, W - F, frame[3] - F], Iw = I[2] - I[0];
+  // inscription
+  const hb = $('.hb'), gm = $('.gm'), verse = $('.verse'), ref = $('.ref');
+  hb.style.fontSize = clamp(Iw * 0.043, 10, 17) + 'px';
+  verse.style.fontSize = clamp(Iw * 0.05, 13, 21) + 'px';
+  ref.style.fontSize = clamp(Iw * 0.033, 9, 13) + 'px';
+  let big = clamp(Iw * 0.132, 26, 64); gm.style.fontSize = big + 'px';
+  Object.assign(titleEl.style, { left: I[0] + 'px', width: Iw + 'px', top: (I[1] + 1.2 * c) + 'px' });
+  const gw = gm.scrollWidth; if (gw > Iw * 0.95) { big *= Iw * 0.95 / gw; gm.style.fontSize = big + 'px'; }
+  const th = titleEl.offsetHeight;
+  // temple
+  const tx0 = I[0] + 1.2 * c, tx1 = I[2] - 1.2 * c, TW = tx1 - tx0;
+  const ya = I[1] + 1.2 * c + th + 0.7 * c, ph = TW * 0.17, eh = 3.2 * c, pw = 5 * c, sh = 3.6 * c;
+  const ysb = I[3] - 1.2 * c, ys = ysb - sh, ye = ya + ph + eh;
+  const P = [tx0 + pw, ye, tx1 - pw, ys];
+  Object.assign(panelEl.style, { left: P[0] + 'px', top: P[1] + 'px', width: (P[2] - P[0]) + 'px', height: Math.max(40, P[3] - P[1]) + 'px' });
+  const by = frame[3] - F * 0.5 - 20;
+  $('#menuBtn').style.top = by + 'px'; $('#sendBtn').style.top = by + 'px';
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const X = [(tx0 + tx1) / 2, ya + ph - 1.1 * c - ph * .27 * 1.2];      // where the cross sits
+  L = { W, H, c, F, frame, I, T: [tx0, ya, tx1, ysb], G: [ph, eh, pw, sh], P, X };
+  fitMessage();
+}
+function fitMessage(){
+  if (mode === 'write') { text = editEl.value; }
+  renderMessage();
+  let fs = 23;
+  card.style.setProperty('--fs', fs + 'px');
+  while (fs > 16 && msgEl.scrollHeight > msgEl.clientHeight + 1) { fs -= 0.5; card.style.setProperty('--fs', fs + 'px'); }
+}
+
+/* ---------- WebGL: the stone, gold and enamel are carved once, then lit every frame ---------- */
+const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS_BAKE = `precision highp float;
+uniform vec2 uRes; uniform float uDpr,uC,uMode,uPass; uniform vec4 uFrame,uT,uG,uP;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+vec2(17.3,9.1);a*=.5;}return s;}
+float sdBox(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
+float bx(vec2 p,vec2 a,vec2 b){return sdBox(p-(a+b)*.5,(b-a)*.5);}
+// the Greek key: one unbroken line. stem, top, down, in, down, along
+float keySd(vec2 q){q.x=mod(q.x,6.);
+  float d=bx(q,vec2(0.,0.),vec2(1.,5.));
+  d=min(d,bx(q,vec2(0.,0.),vec2(5.,1.)));
+  d=min(d,bx(q,vec2(4.,0.),vec2(5.,3.)));
+  d=min(d,bx(q,vec2(2.,2.),vec2(5.,3.)));
+  d=min(d,bx(q,vec2(2.,2.),vec2(3.,5.)));
+  d=min(d,bx(q,vec2(2.,4.),vec2(7.,5.)));
+  d=min(d,bx(q,vec2(6.,0.),vec2(7.,5.)));
+  return d;}
+float rosH(vec2 r,float R,float n){float l=length(r);float th=atan(r.y,r.x);
+  float pet=.74+.26*cos(th*n);float rr=l/(R*pet);
+  float h=rr<1.?sqrt(1.-rr*rr)*R*.5*(.55+.45*abs(cos(th*n*.5))):0.;
+  float b=l/(R*.34);if(b<1.)h=max(h,R*.3+sqrt(1.-b*b)*R*.34);
+  return h;}
+// a cross with flared arms; lowR lets the lower arm run longer
+float crossSd(vec2 q,float R,float lowR,float w,float k){float ax=abs(q.x),ay=abs(q.y);
+  float Ry=q.y>0.?lowR:R;
+  return min(max(ax-(w+k*ay),ay-Ry),max(ay-(w+k*ax),ax-R));}
+float templeH(vec2 p,out float m){
+  float c=uC;m=0.;
+  float cx=(uT.x+uT.z)*.5,hw=(uT.z-uT.x)*.5;
+  float ya=uT.y,ysb=uT.w,ph=uG.x,eh=uG.y,pw=uG.z,sh=uG.w;
+  float yb=ya+ph,ye=yb+eh,ys=ysb-sh;
+  float ax=abs(p.x-cx);
+  if(p.x>uP.x&&p.x<uP.z&&p.y>uP.y&&p.y<uP.w){m=3.;return .3*c;}
+  if(p.y>=ys){
+    if(p.y<ysb){float st=sh/3.;float i=floor((p.y-ys)/st);float ext=hw+.4*c*i;
+      if(ax<ext){m=2.;float ly=p.y-ys-i*st;return (1.5+.75*i)*c+min(min(ly,ext-ax)*1.3,.4*c);}}
+    return 0.;}
+  if(p.y<yb){
+    float hwo=hw+.6*c;vec2 nn=normalize(vec2(ph,-hwo));
+    float ds=-dot(vec2(ax,p.y-ya),nn);float db=yb-p.y;
+    if(ds>0.){
+      float rc=1.5*c,bc=1.1*c;
+      if(ds<rc){m=2.;return 2.5*c+min(min(ds,rc-ds)*1.3,.45*c);}
+      if(db<bc){m=2.;return 2.3*c+min(min(db,bc-db)*1.3,.35*c);}
+      float h=.8*c;float R=ph*.27;
+      vec2 r=p-vec2(cx,yb-bc-R*1.2);
+      float cs=crossSd(r,R,R,R*.16,.16);
+      if(cs<0.){m=1.;return h+.3*c+min(-cs*1.5,.5*c);}
+      float ring=abs(length(r)-R*1.32)-.28*c;      // a thin halo round the cross
+      if(ring<0.&&cs>.35*c){m=1.;return h+.15*c+min(-ring*1.5,.3*c);}
+      return h;}
+    return 0.;}
+  if(p.y<ye){
+    if(ax<hw+.3*c){m=2.;float ly=(p.y-yb)/eh;
+      if(ly<.36){float dw=1.5*c;float dx=mod(p.x-cx+dw*.25,dw);return (dx<dw*.5?2.35:1.7)*c;}
+      if(ly<.5){m=1.;return 1.9*c+.25*c*sin(3.14159*(ly-.36)/.14);}
+      return 2.05*c+min(min(ly-.5,1.-ly)*eh*1.3,.3*c);}
+    return 0.;}
+  if(ax>hw-pw&&ax<hw){
+    m=2.;float lx=hw-ax;float ly=p.y-ye;float tot=ys-ye;
+    float u=lx/pw*2.-1.;float cyl=sqrt(max(1.-u*u,0.));
+    if(ly<.9*c)return 3.1*c;
+    if(ly<2.1*c){float k=(ly-.9*c)/(1.2*c);return 1.3*c+1.8*c*sqrt(max(1.-u*u*(.7+.3*k),0.));}
+    if(ly>tot-1.5*c){float k=(ly-(tot-1.5*c))/(1.5*c);return 1.2*c+1.5*c*cyl+.55*c*sin(3.14159*k);}
+    float t=fract(lx/pw*6.)*2.-1.;
+    return 1.2*c+1.6*c*cyl-.34*c*sqrt(max(1.-t*t,0.))*(.35+.65*cyl);}
+  return 0.;}
+float doorH(vec2 p,out float m){
+  float c=uC;float F=11.6*c;
+  vec4 I=vec4(uFrame.xy+F,uFrame.zw-F);
+  float cx=(I.x+I.z)*.5;float lx=abs(p.x-cx);float lw=(I.z-I.x)*.5;
+  if(lx<.3*c){m=4.;return 0.;}
+  m=1.;float top=1.7*c;
+  float g=2.*c;float chh=(I.w-I.y-g*3.)*.5;
+  float ry=p.y-I.y-g;float i=floor(ry/(chh+g));float ly=ry-i*(chh+g);
+  vec2 hb=vec2((lw-2.*g)*.5,chh*.5);
+  vec2 q=vec2(lx-lw*.5,ly-chh*.5);
+  float e=-sdBox(q,hb);
+  if(i>=0.&&i<2.&&e>0.){
+    if(e<1.1*c)return top-e*1.1;
+    float fl=top-1.21*c;
+    if(e>1.9*c&&e<2.8*c){float t=(e-2.35*c)/(.45*c);return fl+.5*c*sqrt(max(1.-t*t,0.));}
+    float R=hb.x*.52;
+    vec2 qc=vec2(q.x,q.y+(i<.5?chh*.1:-chh*.15));
+    float cs=crossSd(qc,R,R*1.55,R*.15,.15);
+    if(cs<0.)return fl+.35*c+min(-cs*1.4,.7*c);
+    float rh=rosH(qc,R*.3,8.);if(rh>0.)return fl+.9*c+rh;
+    m=0.;return fl;}
+  return top;}
+float H(vec2 p,out float m){
+  float c=uC;
+  vec2 lo=p-uFrame.xy,hi=uFrame.zw-p;
+  float d=min(min(lo.x,hi.x),min(lo.y,hi.y));
+  if(d<0.){m=4.;return 0.;}
+  float a=1.2*c,b=.9*c,band=7.*c,cy=1.6*c;
+  float d1=a+b,d2=d1+band,d3=d2+b,F=d3+cy;
+  if(d<F){
+    bool horiz=(d==lo.y||d==hi.y);
+    float base=1.3*c;
+    if(d<a){m=2.;return base+.5*c+min(min(d,a-d)*1.3,.5*c);}
+    if(d<d1||(d>=d2&&d<d3)){m=1.;                 // strings of gold pearls
+      float dc=d<d1?d-(a+b*.5):d-(d2+b*.5);
+      float mid=horiz?(uFrame.x+uFrame.z)*.5:(uFrame.y+uFrame.w)*.5;
+      float al=(horiz?p.x:p.y)-mid;
+      float l=mod(al+b*.5,b)-b*.5;
+      float r2=b*b*.25-l*l-dc*dc;
+      return base+(r2>0.?sqrt(r2)*1.5:0.);}
+    if(d<d2){
+      float v=d-d1;float ground=base-.55*c;
+      vec2 loA=vec2(min(lo.x,hi.x),min(lo.y,hi.y));
+      float alongLo=horiz?loA.x:loA.y;
+      if(alongLo<d2){                               // corner block: boxed rosette
+        vec2 q=(loA-d1)/c;
+        float ring=(abs(sdBox(q-3.5,vec2(2.)))-.5)*c;
+        float rh=rosH((q-3.5)*c,1.3*c,8.);
+        if(rh>0.){m=1.;return ground+.25*c+rh;}
+        if(ring<0.){m=1.;return ground+.25*c+min(-ring*1.5,.5*c);}
+        m=0.;return ground;}
+      float s;float len;
+      if(d==lo.y){s=lo.x;len=uFrame.z-uFrame.x;}
+      else if(d==hi.x){s=lo.y;len=uFrame.w-uFrame.y;}
+      else if(d==hi.y){s=hi.x;len=uFrame.z-uFrame.x;}
+      else{s=hi.y;len=uFrame.w-uFrame.y;}
+      float g=.7*c;float run=len-2.*d2-2.*g;
+      float n=max(1.,floor((run/c-1.)/6.+.5));
+      float cs=run/(6.*n+1.);
+      vec2 q=vec2((s-d2-g)/cs,v/c-1.);
+      float sd=max(keySd(q),bx(q,vec2(0.),vec2(6.*n+1.,5.)))*c;
+      if(sd<0.){m=1.;return ground+.25*c+min(-sd*1.5,.5*c);}
+      m=0.;return ground;}
+    m=2.;float t=(d-d3)/cy;return base*(.5+.5*cos(3.14159*t));}
+  if(uMode<.5)return templeH(p,m);
+  return doorH(p,m);}
+vec3 albedo(vec2 p,float m){
+  if(m<.5){float f=fbm(p*.02+3.);float f2=fbm(p*.07+f*2.+20.);
+    vec3 b=mix(vec3(.012,.036,.19),vec3(.03,.115,.47),smoothstep(.2,.8,f));
+    b=mix(b,vec3(.07,.21,.64),smoothstep(.55,.85,f2)*.5);
+    float cal=pow(1.-abs(sin((p.x*.9-p.y*.5)*.02+fbm(p*.014+31.)*8.)),14.);
+    return mix(b,vec3(.5,.62,.86),cal*.1*smoothstep(.4,.7,f));}
+  if(m<1.5)return vec3(.5+.45*(noise(vec2(p.x*.5,p.y*2.6))-.5));
+  if(m<2.5){float w=fbm(p*.011+vec2(1.3,7.));
+    float v1=pow(1.-abs(sin((p.x*.55+p.y)*.021+w*9.)),10.);
+    float v2=pow(1.-abs(sin((p.x-p.y*.4)*.05+fbm(p*.03+11.)*7.)),16.);
+    vec3 b=mix(vec3(.962,.956,.945),vec3(.905,.91,.93),smoothstep(.3,.7,fbm(p*.006+5.)));
+    b=mix(b,vec3(.58,.6,.65),v1*.4*smoothstep(.25,.6,w));
+    return mix(b,vec3(.74,.75,.78),v2*.16);}
+  if(m<3.5)return vec3(1.)-.008*noise(p*.9);
+  return vec3(.012,.03,.11);}
+float gloss(float m){return m<.5?.5:m<1.5?1.:m<2.5?.25:m<3.5?0.:.1;}
+void main(){
+  vec2 fc=gl_FragCoord.xy;vec4 acc=vec4(0.);
+  for(int i=0;i<4;i++){
+    vec2 o=i==0?vec2(.125,.375):i==1?vec2(.375,-.125):i==2?vec2(-.125,-.375):vec2(-.375,.125);
+    vec2 p=vec2(fc.x+o.x,uRes.y-(fc.y+o.y))/uDpr;
+    float m;float h=H(p,m);
+    if(uPass<.5){
+      float mm;float e=.5;
+      float hx=H(p+vec2(e,0.),mm),hy=H(p+vec2(0.,e),mm);
+      vec3 n=normalize(vec3(clamp(h-hx,-1.6,1.6),clamp(h-hy,-1.6,1.6),e*.9));
+      float fl=0.;if(m<.5){float r=hash(floor(p*.7));if(r>.9935&&fbm(p*.045+60.)>.52)fl=.3+.7*fract(r*77.);}
+      acc+=vec4(n.xy*.5+.5,h/(4.*uC),fl);
+    }else{acc+=vec4(albedo(p,m),gloss(m));}
+  }
+  gl_FragColor=acc*.25;}`;
+const FS_AO = `precision highp float;
+uniform sampler2D uH; uniform vec2 uRes; uniform float uDpr,uC;
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes;vec2 px=uDpr/uRes*uC;float h=texture2D(uH,uv).b;float ao=0.;
+  for(int i=0;i<12;i++){float a=float(i)*.5236+.2;vec2 d=vec2(cos(a),sin(a))*px;
+    ao+=max(texture2D(uH,uv+d*.9).b-h,0.)+.7*max(texture2D(uH,uv+d*2.).b-h,0.)+.4*max(texture2D(uH,uv+d*3.8).b-h,0.);}
+  gl_FragColor=vec4(vec3(1.-clamp(ao/12.*1.35,0.,1.)),1.);}`;
+const FS_LIGHT = `precision highp float;
+uniform sampler2D uA,uB,uO; uniform vec2 uRes,uLight; uniform float uDpr,uC,uTime,uGlow,uRay; uniform vec3 uX;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+// the room the card sits in: a long soft light above, a rim light to the right, darkness below
+vec3 studio(vec3 R){
+  float top=smoothstep(.12,.5,-R.y)*(1.-smoothstep(.8,1.02,-R.y));
+  float rim=smoothstep(.5,.9,R.x)*.55;
+  float fill=smoothstep(-.2,.9,R.z)*.5;
+  vec3 c=vec3(.09,.075,.06)+vec3(1.,.97,.9)*top*1.3+vec3(.93,.9,1.)*rim+vec3(1.3,1.26,1.2)*fill;
+  return mix(c,vec3(.03,.05,.15),smoothstep(.15,.8,R.y)*.85);}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes;
+  vec4 A=texture2D(uA,uv),B=texture2D(uB,uv);float ao=texture2D(uO,uv).r;
+  vec3 n;n.xy=A.rg*2.-1.;n.z=sqrt(max(1.-dot(n.xy,n.xy),.03));n=normalize(n);
+  float h=A.b*4.*uC;float g=B.a;float wG=smoothstep(.62,.9,g);
+  vec2 pc=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr;
+  vec3 L=normalize(vec3(-.42+uLight.x*.75,-.55+uLight.y*.75,.62));
+  vec2 dir=L.xy/max(length(L.xy),.001);float tanE=L.z/max(length(L.xy),.05);
+  float occ=0.;
+  for(int i=1;i<=8;i++){float t=uC*.32*float(i)*(1.+.12*float(i));
+    vec2 q=uv+vec2(dir.x,-dir.y)*t*uDpr/uRes;
+    float hq=texture2D(uA,q).b*4.*uC;
+    occ+=smoothstep(0.,uC*.7,hq-h-t*tanE*.7)*(1.-float(i)/10.);}
+  occ=min(occ/2.6,1.);
+  vec3 V=vec3(0.,0.,1.);vec3 Hh=normalize(L+V);
+  // stone and paper
+  float diff=max(dot(n,L),0.)/L.z*.667;
+  vec3 dcol=B.rgb*(.52+.72*min(diff,1.3));
+  dcol=mix(dcol,dcol*vec3(.8,.86,1.03),clamp(1.-diff/.667,0.,1.)*.4);
+  vec3 Rd=reflect(-V,n);Rd.xy+=uLight*.3;Rd=normalize(Rd);
+  float spd=pow(max(dot(n,Hh),0.),60.);
+  dcol+=(max(studio(Rd)-.62,0.)*.5+spd*.8*vec3(.8,.88,1.))*min(g,.5)*1.2;
+  dcol*=mix(vec3(.5,.53,.64),vec3(1.),ao);
+  // gold: a mirror with a colour. fine scratches spread the reflection a little
+  vec3 mn=normalize(n+vec3((B.r-.5)*.12,(hash(floor(pc*2.))-.5)*.05,0.));
+  vec3 R=reflect(-V,mn);R.xy+=uLight*.4;R=normalize(R);
+  float sheen=pow(.5+.5*sin((pc.x*.8+pc.y)*.011-uTime*.8),30.);
+  float spg=pow(max(dot(mn,Hh),0.),80.);
+  vec3 F0=vec3(1.,.77,.34);
+  vec3 gcol=F0*studio(R)*1.12+vec3(1.,.94,.78)*(spg*1.2+sheen*.3);
+  gcol*=mix(.42,1.,ao);
+  vec3 col=mix(dcol,gcol,wG);
+  col+=vec3(1.,.86,.5)*A.a*(.5+.5*sin(uTime*1.9+A.a*60.+uLight.x*9.))*(1.-wG);
+  col*=mix(vec3(.46,.5,.66),vec3(1.),1.-occ*.74);
+  vec2 rv=pc-uX.xy;float rl=length(rv);float ang=atan(rv.y,rv.x);
+  float rays=pow(.5+.5*sin(ang*12.+uTime*.22),3.)*(.55+.45*sin(ang*5.-uTime*.15+1.));
+  float sky=smoothstep(.38,.5,g)*(1.-smoothstep(.55,.7,g));
+  col+=vec3(1.,.84,.48)*(rays*exp(-rl/uX.z)*.6+exp(-rl/(uX.z*.2))*.4)*sky*uRay;
+  // the lens: darker corners, a touch of grain
+  vec2 vq=uv-.5;col*=1.-dot(vq,vq)*.22*(1.-step(g,.02));
+  col+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.014*(1.-step(g,.02));
+  gl_FragColor=vec4(col*uGlow,1.);}`;
+
+let gl = null, pBake, pLight, pAO, texA, texB, texC, fbA, fbB, fbC, glOK = false;
+const uni = (p, n) => (p._u[n] !== undefined ? p._u[n] : (p._u[n] = gl.getUniformLocation(p, n)));
+function program(fs){
+  const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  p._u = {}; return p;
+}
+function target(){
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return [t, f];
+}
+function initGL(){
+  try {
+    gl = glc.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    if (!gl) throw new Error('no webgl');
+    pBake = program(FS_BAKE); pLight = program(FS_LIGHT); pAO = program(FS_AO);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    [texA, fbA] = target(); [texB, fbB] = target(); [texC, fbC] = target();
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    glOK = true;
+  } catch (e) { console.error('card graphics unavailable:', e.message); glOK = false; card.classList.add('nogl'); }
+  return glOK;
+}
+let scale = 1;
+function sizeGL(s){
+  scale = s; glc.width = Math.round(L.W * s); glc.height = Math.round(L.H * s);
+  for (const t of [texA, texB, texC]) { gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, glc.width, glc.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); }
+}
+function bake(doorMode){
+  for (let u = 0; u < 3; u++) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, null); }
+  gl.useProgram(pBake); gl.viewport(0, 0, glc.width, glc.height);
+  gl.uniform2f(uni(pBake,'uRes'), glc.width, glc.height);
+  gl.uniform1f(uni(pBake,'uDpr'), glc.width / L.W); gl.uniform1f(uni(pBake,'uC'), L.c); gl.uniform1f(uni(pBake,'uMode'), doorMode);
+  gl.uniform4fv(uni(pBake,'uFrame'), L.frame); gl.uniform4fv(uni(pBake,'uT'), L.T); gl.uniform4fv(uni(pBake,'uG'), L.G); gl.uniform4fv(uni(pBake,'uP'), L.P);
+  [fbA, fbB].forEach((f, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.uniform1f(uni(pBake,'uPass'), i); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+  // shading in the grooves, worked out once from the carved heights
+  gl.useProgram(pAO); gl.bindFramebuffer(gl.FRAMEBUFFER, fbC);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA); gl.uniform1i(uni(pAO,'uH'), 0);
+  gl.uniform2f(uni(pAO,'uRes'), glc.width, glc.height); gl.uniform1f(uni(pAO,'uDpr'), glc.width / L.W); gl.uniform1f(uni(pAO,'uC'), L.c);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+function light(t, lx, ly, glowV, ray){
+  gl.useProgram(pLight); gl.viewport(0, 0, glc.width, glc.height);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA); gl.uniform1i(uni(pLight,'uA'), 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB); gl.uniform1i(uni(pLight,'uB'), 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texC); gl.uniform1i(uni(pLight,'uO'), 2);
+  gl.uniform2f(uni(pLight,'uRes'), glc.width, glc.height); gl.uniform2f(uni(pLight,'uLight'), lx, ly);
+  gl.uniform1f(uni(pLight,'uDpr'), glc.width / L.W); gl.uniform1f(uni(pLight,'uC'), L.c);
+  gl.uniform1f(uni(pLight,'uTime'), t); gl.uniform1f(uni(pLight,'uGlow'), glowV);
+  gl.uniform1f(uni(pLight,'uRay'), ray); gl.uniform3f(uni(pLight,'uX'), L.X[0], L.X[1], L.W * .36);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+let opened = false;
+function paintDoors(){
+  if (!glOK || opened) return;
+  bake(1); light(2.2, 0, 0, 1, 0);
+  const url = glc.toDataURL('image/jpeg', 0.92);
+  doors.querySelectorAll('.leaf').forEach(l => { l.style.backgroundImage = `url(${url})`; l.style.backgroundSize = `${L.W}px ${L.H}px`; });
+}
+function rebuild(){
+  layout();
+  sizeFx();
+  if (!glOK) return;
+  sizeGL(dpr); paintDoors(); bake(0);
+}
+
+/* ---------- gold dust, petals, sparks ---------- */
+const fctx = fxc.getContext('2d'); let fdpr = 1;
+const dust = [], petals = [], sparks = [], glints = []; let nextGlint = 0;
+const rnd = (a, b) => a + Math.random() * (b - a);
+function sizeFx(){
+  fdpr = Math.min(window.devicePixelRatio || 1, 2);
+  fxc.width = Math.round(L.W * fdpr); fxc.height = Math.round(L.H * fdpr);
+  dust.length = 0;
+  const n = reduce ? 10 : 32;
+  for (let i = 0; i < n; i++) dust.push({ x: rnd(0, L.W), y: rnd(0, L.H), r: rnd(.5, 1.7), vx: rnd(-4, 4), vy: rnd(-12, -3), ph: rnd(0, 6.28) });
+}
+const PETAL = ['#d6246e', '#e8478a', '#f27aa9', '#8c9a5b', '#6f7f45'];
+function addPetals(){
+  if (reduce) return;
+  for (let i = 0; i < 10; i++) petals.push({ x: rnd(0, L.W), y: rnd(-L.H, 0), s: rnd(4.5, 8), rot: rnd(0, 6.28), vr: rnd(-1.2, 1.2), vy: rnd(16, 34), ph: rnd(0, 6.28), col: PETAL[i % PETAL.length], leaf: i % 5 > 2 });
+}
+const SPARK = ['#fff3c0', '#f6d77a', '#ffffff', '#e9b949', '#9fc0ff'];
+function burst(x, y, n, power, confetti){
+  if (reduce) n = Math.ceil(n / 4);
+  for (let i = 0; i < n; i++) {
+    const a = rnd(0, 6.283), v = power * rnd(.25, 1), life = rnd(.7, confetti ? 2.6 : 1.5);
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (confetti ? power * .5 : 0), life, max: life, s: rnd(1, confetti ? 4.2 : 2.4),
+      col: SPARK[(Math.random() * SPARK.length) | 0], conf: confetti && Math.random() < .6, rot: rnd(0, 6.28), vr: rnd(-9, 9) });
+  }
+}
+function stepFx(dt, t){
+  const c = fctx; c.setTransform(fdpr, 0, 0, fdpr, 0, 0); c.clearRect(0, 0, L.W, L.H);
+  c.globalCompositeOperation = 'lighter';
+  for (const d of dust) {
+    d.x += d.vx * dt; d.y += d.vy * dt; if (d.y < -4) { d.y = L.H + 4; d.x = rnd(0, L.W); } if (d.x < -4) d.x = L.W + 4; if (d.x > L.W + 4) d.x = -4;
+    if (opened && d.x > L.P[0] - 4 && d.x < L.P[2] + 4 && d.y > L.P[1] - 4 && d.y < L.P[3] + 4) continue;
+    const a = (.25 + .75 * (.5 + .5 * Math.sin(t * 1.6 + d.ph))) * (opened ? .8 : .45);
+    c.fillStyle = `rgba(255,222,140,${a * .22})`; c.beginPath(); c.arc(d.x, d.y, d.r * 3.2, 0, 6.283); c.fill();
+    c.fillStyle = `rgba(255,244,205,${a})`; c.beginPath(); c.arc(d.x, d.y, d.r * .8, 0, 6.283); c.fill();
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i]; s.life -= dt; if (s.life <= 0) { sparks.splice(i, 1); continue; }
+    s.vy += (s.conf ? 150 : 190) * dt; s.vx *= (1 - 1.4 * dt); s.vy *= (1 - (s.conf ? 2.2 : .9) * dt); s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt;
+    const a = Math.min(1, s.life / s.max * 1.6);
+    if (s.conf) continue;
+    c.globalAlpha = a; c.fillStyle = s.col; c.beginPath(); c.arc(s.x, s.y, s.s, 0, 6.283); c.fill();
+    c.globalAlpha = a * .25; c.beginPath(); c.arc(s.x, s.y, s.s * 3, 0, 6.283); c.fill();
+  }
+  if (opened && !reduce && t > nextGlint) {
+    nextGlint = t + rnd(.25, .6);
+    const f = L.frame, d = rnd(2.4, 8.8) * L.c, k = Math.random(), side = (Math.random() * 4) | 0;
+    const gx = side === 0 ? f[0] + d : side === 1 ? f[2] - d : f[0] + k * (f[2] - f[0]);
+    const gy = side === 2 ? f[1] + d : side === 3 ? f[3] - d : f[1] + k * (f[3] - f[1]);
+    glints.push({ x: gx, y: gy, life: 0, max: rnd(.7, 1.2), s: rnd(5, 10) });
+  }
+  for (let i = glints.length - 1; i >= 0; i--) {
+    const g = glints[i]; g.life += dt; if (g.life >= g.max) { glints.splice(i, 1); continue; }
+    const a = Math.sin(Math.PI * g.life / g.max), r = g.s * (.5 + .5 * a);
+    c.globalAlpha = a; c.fillStyle = '#fff8dc';
+    c.beginPath(); c.moveTo(g.x - r, g.y); c.quadraticCurveTo(g.x, g.y, g.x, g.y - r); c.quadraticCurveTo(g.x, g.y, g.x + r, g.y);
+    c.quadraticCurveTo(g.x, g.y, g.x, g.y + r); c.quadraticCurveTo(g.x, g.y, g.x - r, g.y); c.fill();
+    c.globalAlpha = a * .35; c.beginPath(); c.arc(g.x, g.y, r * .55, 0, 6.283); c.fill();
+  }
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  for (const s of sparks) { if (!s.conf) continue;
+    c.save(); c.translate(s.x, s.y); c.rotate(s.rot); c.scale(1, Math.cos(s.rot * 2.3)); c.globalAlpha = Math.min(1, s.life / s.max * 2);
+    c.fillStyle = s.col; c.fillRect(-s.s, -s.s * .6, s.s * 2, s.s * 1.2); c.restore(); }
+  for (const p of petals) {
+    p.y += p.vy * dt; p.x += Math.sin(t * .9 + p.ph) * 14 * dt; p.rot += p.vr * dt;
+    if (p.y > L.H + 12) { p.y = -12; p.x = rnd(0, L.W); }
+    c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(p.leaf ? .42 : .8 * (.55 + .45 * Math.cos(t * 1.3 + p.ph)), 1); c.globalAlpha = .82;
+    c.fillStyle = p.col; c.beginPath(); c.moveTo(0, -p.s); c.bezierCurveTo(p.s * .95, -p.s * .55, p.s * .7, p.s * .7, 0, p.s); c.bezierCurveTo(-p.s * .7, p.s * .7, -p.s * .95, -p.s * .55, 0, -p.s); c.fill();
+    c.restore();
+  }
+  c.globalAlpha = 1;
+}
+
+/* ---------- the song: Happy Birthday as a new-jack-swing track, every sound made here, no recording ---------- */
+const Song = (() => {
+  let ctx = null, live = null, until = 0;
+  const BPM = 104, beat = 60 / BPM, sd = beat / 4, SWING = .3, BARS = 10;
+  const F = n => 440 * Math.pow(2, (n - 69) / 12);
+  // melody in 4/4: [bar, sixteenth, note, length in beats]
+  const MEL = [[0,12,67,.6],[0,15,67,.3],[1,0,69,1],[1,4,67,1],[1,8,72,2],[2,0,71,3],[2,12,67,.6],[2,15,67,.3],
+    [3,0,69,1],[3,4,67,1],[3,8,74,2],[4,0,72,3],[4,12,67,.6],[4,15,67,.3],
+    [5,0,79,1],[5,4,76,1],[5,8,72,2],[6,0,71,1],[6,4,69,2],[6,12,77,.6],[6,15,77,.3],
+    [7,0,76,1],[7,4,72,1],[7,8,74,2],[8,0,72,4]];
+  const CH = { C: [60,64,67,74], Gs: [55,60,62,65], G9: [55,59,62,65,69], Cm9: [60,64,67,71,74], C7: [60,64,67,70], F: [53,57,60,64,67], CG: [55,60,64,67], G7: [55,59,62,65], C69: [60,64,67,69,74] };
+  const HARM = [['C',36],['C',36],['G9',43],['Gs',43],['Cm9',36],['C7',36],['F',41],['CG',43],['C69',36]];
+  function build(ac, t0){
+    const out = ac.createGain(); out.gain.value = .54;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16;
+    out.connect(comp); comp.connect(ac.destination);
+    const sr = ac.sampleRate, il = Math.floor(sr * .9), ir = ac.createBuffer(2, il, sr);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < il; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / il, 2.6); }
+    const verb = ac.createConvolver(); verb.buffer = ir; const wet = ac.createGain(); wet.gain.value = .42; verb.connect(wet); wet.connect(out);
+    const nb = ac.createBuffer(1, sr, sr), nd = nb.getChannelData(0); for (let i = 0; i < sr; i++) nd[i] = Math.random() * 2 - 1;
+    const T = (bar, step) => t0 + bar * 4 * beat + step * sd + (step % 2 ? sd * SWING : 0);
+    const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+    function noise(t, dur, type, freq, peak){ const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = nb; src.loop = true;
+      f.type = type; f.frequency.value = freq; f.Q.value = .8; env(g, t, .001, peak, dur); src.connect(f); f.connect(g); g.connect(out); src.start(t, Math.random() * .5); src.stop(t + dur + .05); }
+    function kick(t, v){ const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(48, t + .11);
+      env(g, t, .002, .95 * v, .26); o.connect(g); g.connect(out); o.start(t); o.stop(t + .36); noise(t, .02, 'highpass', 3000, .16 * v); }
+    function snare(t, v){ noise(t, .17, 'bandpass', 1900, .6 * v); noise(t, .11, 'highpass', 5200, .28 * v);
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(235, t); o.frequency.exponentialRampToValueAtTime(165, t + .08);
+      env(g, t, .001, .4 * v, .1); o.connect(g); g.connect(out); o.start(t); o.stop(t + .2);
+      if (v > .6) {                                  // the gate: a loud room that is cut off instead of fading
+        const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g2 = ac.createGain(); src.buffer = nb; src.loop = true; f.type = 'lowpass'; f.frequency.value = 4200;
+        g2.gain.setValueAtTime(.0001, t); g2.gain.linearRampToValueAtTime(.25, t + .012); g2.gain.setValueAtTime(.22, t + .2); g2.gain.linearRampToValueAtTime(.0001, t + .235);
+        src.connect(f); f.connect(g2); g2.connect(out); src.start(t, .3); src.stop(t + .3); } }
+    const hat = (t, v, open) => noise(t, open ? .2 : .035, 'highpass', 8200, .15 * v);
+    function bass(t, n, dur){ const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), g2 = ac.createGain();
+      o.type = 'sawtooth'; o.frequency.value = F(n); o2.frequency.value = F(n); f.type = 'lowpass'; f.Q.value = 5;
+      f.frequency.setValueAtTime(1200, t); f.frequency.exponentialRampToValueAtTime(260, t + .16);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.42, t + .008); g.gain.setValueAtTime(.42, t + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      g2.gain.value = .9; o.connect(f); f.connect(g); o2.connect(g2); g2.connect(g); g.connect(out); o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05); }
+    function stab(t, notes, dur, v){ const f = ac.createBiquadFilter(), g = ac.createGain(), send = ac.createGain(); f.type = 'lowpass'; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(4200, t); f.frequency.exponentialRampToValueAtTime(900, t + dur); env(g, t, .004, .075 * v, dur);
+      f.connect(g); g.connect(out); send.gain.value = .5; g.connect(send); send.connect(verb);
+      for (const n of notes) for (const det of [-9, 9]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = F(n); o.detune.value = det; o.connect(f); o.start(t); o.stop(t + dur + .05); } }
+    function keys(t, n, dur, v){                     // electric-piano bell: one sine bending another
+      const c = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain(), send = ac.createGain(), f = F(n);
+      c.frequency.value = f; m.frequency.value = f * 2; mg.gain.setValueAtTime(f * 2.2, t); mg.gain.exponentialRampToValueAtTime(f * .25, t + .35); m.connect(mg); mg.connect(c.frequency);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3 * v, t + .006); g.gain.exponentialRampToValueAtTime(.13 * v, t + Math.min(.4, dur));
+      g.gain.setValueAtTime(.13 * v, t + dur); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .22);
+      c.connect(g); g.connect(out); send.gain.value = .35; g.connect(send); send.connect(verb); c.start(t); m.start(t); c.stop(t + dur + .3); m.stop(t + dur + .3); }
+    for (let bar = 0; bar < 9; bar++) {
+      const [name, root] = HARM[bar], chord = CH[name];
+      for (const st of [0, 3, 7, 8, 10]) kick(T(bar, st), st === 0 ? 1 : .8);
+      snare(T(bar, 4), 1); snare(T(bar, 12), 1); if (bar % 2) snare(T(bar, 15), .35); if (bar === 4 || bar === 8) { snare(T(bar, 10), .4); snare(T(bar, 11), .5); }
+      for (let st = 0; st < 16; st++) hat(T(bar, st), [.9, .35, .6, .35][st % 4], st === 14 && bar % 2 === 0);
+      for (const [st, len, oct] of [[0, 3, 0], [3, 1, 0], [7, 1, 0], [8, 2, 0], [10, 2, 0], [14, 2, 12]]) bass(T(bar, st), root + oct, len * sd * .95);
+      const second = bar === 7 ? CH.G7 : chord;       // bar 7 turns to G on the way home
+      for (const [st, v] of [[3, .8], [6, 1], [10, .8], [14, 1]]) stab(T(bar, st), st >= 8 ? second : chord, .16, v);
+      keys(T(bar, 0), chord[0] - 12, 3.4 * beat, .45);
+    }
+    for (const [bar, st, n, len] of MEL) { const t = T(bar, st); keys(t, n, len * beat * .92, 1); keys(t, n + 12, len * beat * .92, .28); }
+    const tEnd = T(9, 0); kick(tEnd, 1); stab(tEnd, CH.C69, 1.6, 1.5); keys(tEnd, 84, 2, .7); noise(tEnd, 1.4, 'highpass', 6000, .2); bass(tEnd, 36, 1.4);
+    return { out, end: tEnd + 2.4 };
+  }
+  function play(){
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); }
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    stop();
+    live = build(ctx, ctx.currentTime + .2); until = live.end;
+  }
+  function stop(){ if (live) { try { live.out.disconnect(); } catch (e) {} live = null; } until = 0; }
+  // renders the whole track silently and measures it; used to check levels without ears
+  async function measure(){
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 44100, ac = new OC(2, sr * 26, sr);
+    const b = build(ac, .1), buf = await ac.startRendering(), d = buf.getChannelData(0);
+    let peak = 0, clipped = 0; const rms = [];
+    for (let w = 0; w < 13; w++) { let sum = 0; for (let i = w * 2 * sr; i < (w + 1) * 2 * sr; i++) { const v = d[i]; sum += v * v; const a = Math.abs(v); if (a > peak) peak = a; if (a >= .999) clipped++; } rms.push(+Math.sqrt(sum / (2 * sr)).toFixed(3)); }
+    return { seconds: +(b.end).toFixed(1), peak: +peak.toFixed(3), clipped, rmsEvery2s: rms };
+  }
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
+  return { play, stop, measure, get playing(){ return !!ctx && ctx.currentTime < until; } };
+})();
+
+/* ---------- light follows a finger; otherwise the sun drifts ---------- */
+const lightNow = { x: 0, y: 0 }, lightTo = { x: 0, y: 0 }; let lastTouch = -10, glow = 1, tNow = 0;
+function pointer(e){
+  const r = card.getBoundingClientRect();
+  lightTo.x = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1) * .9 + .45;
+  lightTo.y = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1) * .9 + .55;
+  lastTouch = tNow;
+}
+card.addEventListener('pointermove', pointer);
+card.addEventListener('pointerdown', e => {
+  pointer(e);
+  if (!opened || e.target.closest('button,textarea,#msg')) return;
+  const r = card.getBoundingClientRect(); burst(e.clientX - r.left, e.clientY - r.top, 16, 150, false);
+});
+let tiltOn = false;
+const tiltNeedsAsk = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+function onTilt(e){
+  if (e.gamma == null || e.beta == null) return;
+  tiltOn = true;
+  lightTo.x = clamp(e.gamma / 28, -1, 1) * .9 + .3;
+  lightTo.y = clamp((e.beta - 45) / 28, -1, 1) * .9 + .4;
+  lastTouch = tNow;
+}
+function startTilt(){ addEventListener('deviceorientation', onTilt); }
+if (typeof DeviceOrientationEvent !== 'undefined' && !tiltNeedsAsk && !reduce) startTilt();
+let raf = 0, lastTs = 0;
+function tick(ts){
+  raf = requestAnimationFrame(tick);
+  const t = ts / 1000, dt = Math.min(.05, t - lastTs || .016); lastTs = t; tNow = t;
+  if (t - lastTouch > 2.5) { lightTo.x = reduce ? 0 : .42 * Math.sin(t * .42); lightTo.y = reduce ? 0 : .3 * Math.cos(t * .31); }
+  lightNow.x += (lightTo.x - lightNow.x) * .07; lightNow.y += (lightTo.y - lightNow.y) * .07;
+  glow += (1 - glow) * .035;
+  if (glOK) light(t, lightNow.x, lightNow.y, glow, 1);
+  stepFx(dt, t);
+}
+document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(tick); });
+glc.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; card.classList.add('nogl'); });
+glc.addEventListener('webglcontextrestored', () => { if (initGL()) { card.classList.remove('nogl'); sizeGL(dpr); paintDoors(); bake(0); } });
+
+/* ---------- opening ---------- */
+function openCard(){
+  if (opened) return; opened = true;
+  doors.classList.add('open'); card.classList.add('opened'); glow = 1.35;
+  const W = L.W, H = L.H;
+  setTimeout(() => burst(W * .5, H * .46, 90, 420, true), 380);
+  setTimeout(() => burst(W * .25, H * .3, 46, 250, false), 900);
+  setTimeout(() => burst(W * .76, H * .26, 46, 250, false), 1250);
+  setTimeout(() => burst(W * .5, H * .2, 60, 300, false), 1700);
+  setTimeout(addPetals, 1500);
+  setTimeout(() => { doors.style.display = 'none'; }, 3000);
+  setTimeout(() => card.classList.add('ready'), mode === 'write' ? 1900 : 4200);
+}
+doors.addEventListener('click', openCard);
+$('#seal').addEventListener('click', e => { e.stopPropagation(); openCard(); });
+doors.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); } });
+
+/* ---------- writing ---------- */
+if (mode === 'write') {
+  editEl.value = text;
+  editEl.addEventListener('input', () => { store.set('gm.draft', editEl.value); fitMessage(); });
+  editEl.addEventListener('blur', () => scrollTo(0, 0));
+}
+const cardLink = () => location.origin + location.pathname + '#m=' + enc(text.trim());
+
+/* ---------- the picture she can keep ---------- */
+async function makePicture(){
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const S = Math.min(3, 2700 / L.H), cr = card.getBoundingClientRect();
+  const out = document.createElement('canvas'), x = out.getContext('2d');
+  if (glOK) { sizeGL(S); bake(0); light(2.2, 0, 0, 1, 1); out.width = glc.width; out.height = glc.height; x.drawImage(glc, 0, 0); sizeGL(dpr); bake(0); }
+  else { out.width = Math.round(L.W * S); out.height = Math.round(L.H * S); x.fillStyle = '#0a1f5c'; x.fillRect(0, 0, out.width, out.height);
+    x.fillStyle = '#fff'; x.fillRect(L.P[0] * S, L.P[1] * S, (L.P[2] - L.P[0]) * S, (L.P[3] - L.P[1]) * S); }
+  card.classList.add('still');
+  const fs0 = card.style.getPropertyValue('--fs'), top0 = msgEl.scrollTop; msgEl.scrollTop = 0;
+  for (let f = parseFloat(fs0) || 16; f > 8 && msgEl.scrollHeight > msgEl.clientHeight + 1; f -= .5) card.style.setProperty('--fs', f + 'px');
+  const pr = panelEl.getBoundingClientRect();
+  for (const el of card.querySelectorAll('#title .ch, #title .w, #msg .w')) {
+    const r = el.getBoundingClientRect(); if (!r.width) continue;
+    if (el.closest('#msg') && (r.bottom > pr.bottom + 1 || r.top < pr.top - 1)) continue;
+    const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) * S;
+    x.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; x.textBaseline = 'alphabetic';
+    const tm = x.measureText(el.textContent), asc = tm.fontBoundingBoxAscent || fs * .8, desc = tm.fontBoundingBoxDescent || fs * .22;
+    const top = (r.top - cr.top) * S, hgt = r.height * S, left = (r.left - cr.left) * S, base = top + (hgt - (asc + desc)) / 2 + asc;
+    if (el.classList.contains('ch')) {
+      const g = x.createLinearGradient(0, top, 0, top + hgt);
+      [[0,'#fff7d6'],[.2,'#f8de8c'],[.46,'#d7a43c'],[.54,'#fff1b4'],[.76,'#b47b1b'],[1,'#efce72']].forEach(([o, c]) => g.addColorStop(o, c));
+      x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 3 * S; x.shadowOffsetY = 1.5 * S; x.fillStyle = g;
+    } else {
+      const onStone = !!el.closest('#title');
+      x.shadowColor = onStone ? 'rgba(0,0,0,.6)' : 'transparent'; x.shadowBlur = onStone ? 2 * S : 0; x.shadowOffsetY = onStone ? S : 0; x.fillStyle = cs.color;
+    }
+    x.fillText(el.textContent, left, base);
+  }
+  card.style.setProperty('--fs', fs0); msgEl.scrollTop = top0;
+  return new Promise(res => out.toBlob(res, 'image/png'));
+}
+
+/* ---------- sheets ---------- */
+const sheetBody = $('#sheetBody');
+function closeSheet(){ document.body.classList.remove('sheet-on'); }
+$('#shade').addEventListener('click', closeSheet);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+function openSheet(build){
+  sheetBody.textContent = '';
+  const add = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; sheetBody.append(e); return e; };
+  const btn = (label, fn, cls) => { const b = add('button', label, cls); b.type = 'button'; b.addEventListener('click', () => fn(b)); return b; };
+  build(add, btn);
+  btn('Close', closeSheet, 'quiet');
+  document.body.classList.add('sheet-on');
+  const h = sheetBody.querySelector('h2'); if (h) h.id = 'sheetH';
+}
+const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function pictureSheet(){
+  openSheet((add) => { add('h2', 'Making your picture'); add('p', 'One moment.'); });
+  makePicture().then(blob => {
+    if (!blob) throw new Error('no picture');
+    const file = new File([blob], 'Greek-Mama-Birthday.png', { type: 'image/png' }), url = URL.createObjectURL(blob);
+    openSheet((add, btn) => {
+      add('h2', 'Your card as a picture');
+      const img = add('img'); img.src = url; img.alt = 'The birthday card';
+      btn('Save or share the picture', async () => {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+        const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+      }, 'main');
+      add('p', 'You can also press and hold the picture, then choose Save to Photos.', 'note');
+    });
+  }).catch(() => openSheet((add) => { add('h2', 'The picture could not be made'); add('p', 'Take a screenshot of the card instead.'); }));
+}
+function keepSheet(){
+  openSheet((add) => {
+    add('h2', 'Keep this card as an app');
+    const ol = add('ol');
+    ['Open this card in Safari.', 'Tap Share, the square with an arrow. If you do not see it, tap the button with three dots first.', 'Scroll down and tap Add to Home Screen.', 'Tap Add. The card now opens from its own gold icon.']
+      .forEach(s => { const li = document.createElement('li'); li.textContent = s; ol.append(li); });
+    add('p', 'On an Android phone, open the menu in Chrome and tap Add to Home screen.', 'note');
+  });
+}
+function menuSheet(){
+  openSheet((add, btn) => {
+    add('h2', 'Happy Birthday, Greek Mama');
+    btn('Save the card as a picture', pictureSheet, 'main');
+    if (!standalone()) btn('Keep this card on my phone', keepSheet);
+    if (Song.playing) btn('Stop the music', () => { Song.stop(); closeSheet(); });
+    else btn('Play Happy Birthday', () => { Song.play(); closeSheet(); });
+    if (tiltNeedsAsk && !tiltOn) btn('Let the light follow my phone', () => {
+      DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') startTilt(); }).catch(() => {}); closeSheet(); });
+    if (store.get('gm.draft')) btn('Change the message', () => { location.hash = '#write'; }, 'quiet');
+  });
+}
+function sendSheet(){
+  text = editEl.value;
+  if (!text.trim()) { openSheet((add) => { add('h2', 'Write your message first'); add('p', 'Tap the white space in the middle of the card and write to her. Then tap Send to Mama.'); }); return; }
+  const link = cardLink();
+  openSheet((add, btn) => {
+    add('h2', 'Her card is ready');
+    add('p', 'This link is her card, with your message inside it. Send it to her.');
+    if (navigator.share) btn('Send the link', async () => { try { await navigator.share({ title: 'Happy Birthday, Greek Mama', url: link }); } catch (e) {} }, 'main');
+    btn('Copy the link', async b => { try { await navigator.clipboard.writeText(link); b.textContent = 'Copied'; } catch (e) { prompt('Copy this link', link); } }, navigator.share ? '' : 'main');
+    btn('See it the way she will', () => { location.hash = '#m=' + enc(text.trim()); });
+    btn('Save the card as a picture', pictureSheet);
+    add('p', 'To make it an app on her phone: open the link in Safari, tap Share (it may be behind the three dots), then Add to Home Screen.', 'note');
+  });
+}
+$('#menuBtn').addEventListener('click', menuSheet);
+$('#sendBtn').addEventListener('click', sendSheet);
+
+/* ---------- start ---------- */
+initGL();
+rebuild();
+raf = requestAnimationFrame(tick);
+// the doors open on their own once she is looking; a tap opens them sooner
+(function autoOpen(){
+  if (document.hidden) { document.addEventListener('visibilitychange', autoOpen, { once: true }); return; }
+  setTimeout(openCard, 2000);
+})();
+let rz = 0;
+addEventListener('resize', () => {
+  if (document.activeElement === editEl && innerWidth === L.W) return;   // a keyboard, not a new screen
+  clearTimeout(rz); rz = setTimeout(rebuild, 120);
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+window.__card = { makePicture, openCard, layout: () => L, measureSong: Song.measure };
+})();
+</script>
+</body>
+</html>
