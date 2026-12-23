@@ -1,5 +1,5 @@
 // Keeps the card working with no signal: fresh from the network when there is one, the saved copy when there is not.
-const CACHE = 'greek-mama-v2';
+const CACHE = 'greek-mama-v3';
 const FILES = ['./', 'index.html', 'fonts/cinzel.woff2', 'fonts/cormorant-italic.woff2', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

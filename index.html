@@ -32,18 +32,18 @@ body{font-family:var(--hand);color:var(--ink);-webkit-text-size-adjust:100%}
 #gl,#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
 #fx{pointer-events:none}
 #card.nogl{background:linear-gradient(180deg,#0b2466,#061238);box-shadow:inset 0 0 0 6px var(--gold-deep),inset 0 0 0 9px #0b2466,inset 0 0 0 12px var(--gold)}
-#card.nogl #panel{background:#fff;border-radius:3px}
+#card.nogl #panel{background:#fdfbf4;border-radius:2px}
 #turn{display:none}
 @media (orientation:landscape) and (max-height:480px){#turn{display:grid;position:fixed;inset:0;z-index:60;place-items:center;background:#030a1e;color:#f4e3ad;font-family:var(--display);font-size:17px;letter-spacing:.06em;text-align:center;padding:24px}}
 
 /* inscription above the temple */
 #title{position:absolute;text-align:center;pointer-events:none;z-index:3}
 #title>*{margin:0}
-.hb{font-family:var(--display);font-weight:600;letter-spacing:.34em;margin-right:-.34em !important;line-height:1.3;filter:drop-shadow(0 1px 0 rgba(60,36,4,.9))}
+.hb{font-family:var(--display);font-weight:600;letter-spacing:.34em;margin-right:-.34em !important;line-height:1.3;color:#f6e7b4;text-shadow:0 0 4px #04102e,0 0 9px #04102e,0 1px 2px rgba(0,0,0,.7)}
 .gm{font-family:var(--display);font-weight:800;letter-spacing:.035em;line-height:1.08;white-space:nowrap;
   filter:drop-shadow(0 1px 0 #6b4508) drop-shadow(0 2px 3px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(255,205,96,.28))}
-.verse{font-family:var(--hand);font-style:italic;font-weight:500;color:#f4e3ad;line-height:1.2;margin-top:.28em !important;text-shadow:0 1px 2px rgba(0,0,0,.65)}
-.ref{font-family:var(--display);font-weight:500;color:#d9bb6c;letter-spacing:.14em;line-height:1.5;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.verse{font-family:var(--hand);font-style:italic;font-weight:500;color:#f4e3ad;line-height:1.2;margin-top:.28em !important;text-shadow:0 0 4px #04102e,0 0 9px #04102e,0 1px 2px rgba(0,0,0,.7)}
+.ref{font-family:var(--display);font-weight:500;color:#f1dc9c;letter-spacing:.14em;line-height:1.5;text-shadow:0 0 4px #04102e,0 0 9px #04102e,0 1px 2px rgba(0,0,0,.7)}
 .ch{display:inline-block;white-space:pre;color:transparent;-webkit-text-fill-color:transparent;
   background:linear-gradient(180deg,#fff7d6 0%,#f8de8c 20%,#d7a43c 46%,#fff1b4 54%,#b47b1b 76%,#efce72 100%);
   -webkit-background-clip:text;background-clip:text}
@@ -60,112 +60,106 @@ body{font-family:var(--hand);color:var(--ink);-webkit-text-size-adjust:100%}
 @keyframes ink{from{opacity:0;transform:translateY(.3em);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes glint{0%,86%,100%{filter:brightness(1)}92%{filter:brightness(1.55)}}
 
-/* the white panel */
+/* the sheet his letter is written on */
 #panel{position:absolute;z-index:3;display:flex}
-#msg,#edit{flex:1;width:100%;margin:0;border:0;background:transparent;color:var(--ink);font-family:var(--hand);font-style:italic;font-weight:500;
-  font-size:var(--fs,21px);line-height:1.32;text-align:center;padding:14px 13px 10px}
-#msg{display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;white-space:normal;overflow-wrap:anywhere}
+#msg{flex:1;width:100%;margin:0;color:var(--ink);font-family:var(--hand);font-style:italic;font-weight:500;
+  font-size:var(--fs,21px);line-height:var(--lh,1.3);padding:9px 12px 9px;display:flex;flex-direction:column;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overflow-wrap:anywhere;scrollbar-width:none}
+#msg::-webkit-scrollbar{display:none}
 #msg>div{margin:auto 0}
-#edit{display:none;resize:none;outline:none;border-radius:2px;-webkit-appearance:none;appearance:none;user-select:text;-webkit-user-select:text;touch-action:pan-y}
-#edit::placeholder{color:#8b93ad;opacity:1}
-#edit:focus-visible{box-shadow:inset 0 0 0 1.5px rgba(168,119,28,.55)}
-.write #msg{visibility:hidden;position:absolute;inset:0}
-.write.opened #edit{display:block;animation:fade .8s ease 1.9s both}
-@keyframes fade{from{opacity:0}to{opacity:1}}
+#msg p{margin:0;text-align:left}
+#msg .hello{font-weight:600;margin-bottom:.45em}
+#msg .bye{text-align:right;font-weight:600;margin-top:.55em}
+/* when the letter is longer than the sheet: the last lines fade and a small gold mark says there is more */
+#panel.more #msg{-webkit-mask-image:linear-gradient(#000 calc(100% - 38px),transparent);mask-image:linear-gradient(#000 calc(100% - 38px),transparent)}
+#more{position:absolute;left:50%;bottom:7px;width:11px;height:11px;margin-left:-6px;border-right:2px solid var(--gold-deep);border-bottom:2px solid var(--gold-deep);
+  transform:rotate(45deg);opacity:0;transition:opacity .5s ease;pointer-events:none}
+.ready #panel.more #more{opacity:.9;animation:nudge 1.9s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(-3px) rotate(45deg)}50%{transform:translateY(2px) rotate(45deg)}}
 
-/* controls sit on the lower band like medallions */
-.ctl{position:absolute;z-index:6;left:50%;transform:translateX(-50%);border:0;cursor:pointer;font-family:var(--display);font-weight:700;color:#2a1a02;
-  background:radial-gradient(120% 140% at 30% 20%,#fff3c0 0%,#f1cf6e 35%,#b98420 78%,#8a5d10 100%);
-  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 -2px 3px rgba(90,55,5,.5) inset,0 3px 10px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .8s ease}
+/* the gold letters are in the picture itself; these keep their place and their words */
+#card:not(.nogl) #title .gm{visibility:hidden}
+
+/* the one control: a bead of clear glass on the lower band */
+.ctl{position:absolute;z-index:6;left:50%;transform:translateX(-50%);border:0;cursor:pointer;color:#fff;
+  background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
+  box-shadow:inset 0 0 0 1px rgba(255,232,160,.8),inset 0 1px 0 rgba(255,255,255,.55),0 8px 22px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .8s ease}
 .ctl:focus-visible,.sheet button:focus-visible,#seal:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #menuBtn{width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center}
 #menuBtn svg{width:20px;height:20px}
-#sendBtn{height:40px;border-radius:20px;padding:0 20px;font-size:13.5px;letter-spacing:.06em;white-space:nowrap}
-.view.ready #menuBtn,.write.ready #sendBtn{opacity:1;pointer-events:auto}
-.view #sendBtn,.write #menuBtn{display:none}
+.ready #menuBtn{opacity:1;pointer-events:auto}
 
-/* doors and seal */
-#doors{position:absolute;inset:0;z-index:20;perspective:1500px;cursor:pointer}
-.leaf{position:absolute;top:0;bottom:0;width:50%;background-color:#0a1c50;background-repeat:no-repeat;backface-visibility:hidden;
-  transition:transform 2.1s cubic-bezier(.6,.02,.2,1) .35s,filter 2.1s ease .35s,opacity .5s ease 2s;will-change:transform}
-.leaf.l{left:0;transform-origin:left center;background-position:left top}
-.leaf.r{right:0;transform-origin:right center;background-position:right top}
+/* the doors: two leaves hung inside the frame, swinging inward. Each is a still of the lit gold, taken the moment they part */
+#doors{position:absolute;inset:0;z-index:20;perspective:1050px;cursor:pointer}
+.leaf{position:absolute;visibility:hidden;backface-visibility:hidden;will-change:transform,filter;
+  transition:transform 2.5s cubic-bezier(.45,.03,.12,1) .1s,filter 2.5s ease .1s,opacity .75s ease 1.9s}
+.leaf.l{transform-origin:left center}
+.leaf.r{transform-origin:right center}
 #doors.open{pointer-events:none}
-#doors.open .leaf.l{transform:rotateY(-104deg);filter:brightness(.45);opacity:0}
-#doors.open .leaf.r{transform:rotateY(104deg);filter:brightness(.45);opacity:0}
-#seal{position:absolute;left:50%;top:50%;width:min(50%,200px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;
-  filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));transition:transform .7s cubic-bezier(.3,0,.2,1),opacity .6s ease}
-#seal svg{width:100%;height:100%;display:block;animation:breathe 3.2s ease-in-out infinite}
-#seal text{font-family:var(--display);font-weight:700}
-@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-#doors.open #seal{transform:translate(-50%,-50%) scale(1.7) rotate(18deg);opacity:0}
-#flash{position:absolute;inset:0;z-index:19;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 46%,rgba(255,246,210,.95) 0%,rgba(255,214,120,.4) 38%,rgba(255,214,120,0) 70%)}
-.opened #flash{animation:flash 2.2s ease-out .3s both}
-@keyframes flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+#doors.open .leaf{visibility:visible}
+#doors.open .leaf.l{transform:rotateY(86deg);filter:brightness(.34);opacity:0}
+#doors.open .leaf.r{transform:rotateY(-86deg);filter:brightness(.34);opacity:0}
+#seal{position:absolute;border:0;padding:0;border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center}
+#seal span{display:none;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.04em;line-height:1.35;color:#3a2403;padding:0 16%}
+#doors.open #seal{display:none}
+#card.nogl .leaf{visibility:visible;background:linear-gradient(180deg,#0b2466,#061238);box-shadow:inset 0 0 0 3px var(--gold-deep),inset 0 0 0 5px #0b2466,inset 0 0 0 7px var(--gold)}
+#card.nogl #seal{background:radial-gradient(circle at 34% 26%,#fff6cc,#f3d172 32%,#b98522 72%,#7a5010);box-shadow:0 6px 14px rgba(0,0,0,.6)}
+#card.nogl #seal span{display:block}
+/* light from inside, first a line between the leaves, then the whole doorway */
+#flash{position:absolute;z-index:19;pointer-events:none;opacity:0;transform:scaleX(.03);
+  background:linear-gradient(90deg,rgba(255,214,120,0) 0%,rgba(255,222,146,.16) 28%,rgba(255,246,222,.5) 50%,rgba(255,222,146,.16) 72%,rgba(255,214,120,0) 100%)}
+.opened #flash{animation:slit 2.6s cubic-bezier(.3,.1,.2,1) .1s both}
+@keyframes slit{0%{opacity:0;transform:scaleX(.03)}10%{opacity:1}50%{opacity:.55}100%{opacity:0;transform:scaleX(1.3)}}
 
 /* sheets */
 #shade{position:fixed;inset:0;z-index:40;background:rgba(2,6,24,.62);opacity:0;pointer-events:none;transition:opacity .3s}
-.sheet{position:fixed;z-index:41;left:50%;bottom:0;width:min(100%,460px);transform:translate(-50%,105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);
-  background:linear-gradient(180deg,#fffdf7,#f3eee2);border-radius:18px 18px 0 0;border-top:3px solid var(--gold);padding:20px 20px calc(18px + env(safe-area-inset-bottom));
-  max-height:88vh;overflow-y:auto;font-family:var(--hand);color:var(--ink);box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.sheet{position:fixed;z-index:41;left:50%;bottom:0;width:min(100%,460px);transform:translate(-50%,105%);transition:transform .42s cubic-bezier(.2,.8,.2,1);
+  background:rgba(9,15,38,.74);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);
+  border-radius:30px 30px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 -18px 50px rgba(0,0,0,.5);padding:24px 20px calc(18px + env(safe-area-inset-bottom));
+  max-height:88vh;overflow-y:auto;color:#f4f2ec;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
 body.sheet-on #shade{opacity:1;pointer-events:auto}
 body.sheet-on .sheet{transform:translate(-50%,0)}
-.sheet h2{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.03em;margin:2px 0 8px;color:#0d2360}
-.sheet p,.sheet li{font-size:18.5px;line-height:1.35;margin:0 0 10px;font-style:italic;font-weight:500}
+.sheet h2{font-weight:600;font-size:21px;letter-spacing:-.01em;margin:2px 4px 10px;color:#fff}
+.sheet p,.sheet li{font-size:16.5px;line-height:1.45;margin:0 4px 12px;color:rgba(255,255,255,.84)}
 .sheet ol{margin:0 0 12px;padding-left:22px}
-.sheet button{display:block;width:100%;min-height:50px;margin:0 0 10px;border-radius:12px;border:1.5px solid #0d2360;background:#fff;color:#0d2360;
-  font-family:var(--display);font-weight:700;font-size:14.5px;letter-spacing:.04em;cursor:pointer}
-.sheet button.main{background:linear-gradient(180deg,#16369a,#0b1f5e);color:#fbe7a6;border-color:#0b1f5e}
-.sheet button.quiet{border:0;background:none;min-height:40px;font-weight:600;color:#5a6588;margin:0}
-.sheet img{display:block;max-width:62%;max-height:46vh;margin:4px auto 12px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-.sheet .note{font-size:16.5px;color:#4a5578}
+.sheet button{display:block;width:100%;min-height:54px;margin:0 0 10px;border-radius:27px;border:0;background:rgba(255,255,255,.13);color:#fff;
+  font:inherit;font-weight:600;font-size:16.5px;cursor:pointer}
+.sheet button.main{background:#f2d27a;color:#1c1404}
+.sheet button.quiet{background:none;min-height:42px;font-weight:500;color:rgba(255,255,255,.62);margin:0}
+.sheet img{display:block;max-width:62%;max-height:46vh;margin:4px auto 14px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.sheet .note{font-size:14.5px;color:rgba(255,255,255,.62)}
 @media (prefers-reduced-motion:reduce){
-  .leaf{transition:opacity .6s ease}
-  #doors.open .leaf.l,#doors.open .leaf.r{transform:none}
+  .leaf{transition:opacity .8s ease .1s}
+  #doors.open .leaf.l,#doors.open .leaf.r{transform:none;filter:none}
+  .opened #flash{animation:none}
+  #panel.more #more{animation:none}
   .opened #title .ch,.opened #title .w,.opened #msg .w{animation:fade .6s ease .4s both}
-  #seal svg{animation:none}
 }
 </style>
 </head>
 <body>
 <div id="safe"></div>
 <div id="stage">
-  <div id="card" class="view">
+  <div id="card">
     <canvas id="gl"></canvas>
     <canvas id="fx"></canvas>
     <div id="title">
-      <div class="hb" data-split="ch">HAPPY BIRTHDAY</div>
+      <div class="hb" data-split="c">HAPPY BIRTHDAY</div>
       <h1 class="gm" data-split="ch">GREEK MAMA</h1>
       <p class="verse" data-split="w">Her children arise up, and call her blessed</p>
       <p class="ref" data-split="c">Proverbs 31:28</p>
     </div>
     <div id="panel">
-      <div id="msg" aria-live="polite"></div>
-      <textarea id="edit" maxlength="1500" autocapitalize="sentences" spellcheck="true" aria-label="Your message to Greek Mama" placeholder="Tap here and write your message to Greek Mama."></textarea>
+      <div id="msg"></div>
+      <div id="more" aria-hidden="true"></div>
     </div>
     <button id="menuBtn" class="ctl" aria-label="Save the card or keep it on your phone">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#2a1a02" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
     </button>
-    <button id="sendBtn" class="ctl">Send to Mama</button>
     <div id="flash"></div>
     <div id="doors" role="button" aria-label="Open your birthday card">
-      <div class="leaf l"></div><div class="leaf r"></div>
-      <button id="seal" aria-label="Open your birthday card">
-        <svg viewBox="0 0 200 200" aria-hidden="true">
-          <defs>
-            <radialGradient id="sg" cx="34%" cy="26%" r="85%"><stop offset="0" stop-color="#fff6cc"/><stop offset=".32" stop-color="#f3d172"/><stop offset=".72" stop-color="#b98522"/><stop offset="1" stop-color="#7a5010"/></radialGradient>
-            <radialGradient id="sg2" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#17389e"/><stop offset="1" stop-color="#07153f"/></radialGradient>
-            <linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset=".5" stop-color="#e7bd55"/><stop offset="1" stop-color="#a8771c"/></linearGradient>
-            <path id="ring" d="M100 100 m-77 0 a77 77 0 1 1 154 0 a77 77 0 1 1 -154 0"/>
-          </defs>
-          <circle cx="100" cy="100" r="98" fill="url(#sg)"/>
-          <circle cx="100" cy="100" r="92" fill="none" stroke="#6d480c" stroke-width="1.2" opacity=".7"/>
-          <text font-size="13.2" fill="#3a2403"><textPath href="#ring" textLength="476" lengthAdjust="spacing">GOD GRANT YOU MANY YEARS ✦ FOR GREEK MAMA ✦</textPath></text>
-          <circle cx="100" cy="100" r="62" fill="url(#sg2)" stroke="#6d480c" stroke-width="1.5"/>
-          <circle cx="100" cy="100" r="57" fill="none" stroke="url(#sg3)" stroke-width="1.4"/>
-          <path d="M92 56 L108 56 L104.5 83.5 L134 80 L134 96 L104.5 92.5 L108 146 L92 146 L95.5 92.5 L66 96 L66 80 L95.5 83.5 Z" fill="url(#sg3)" stroke="#5c3b07" stroke-width=".8"/>
-        </svg>
-      </button>
+      <canvas class="leaf l"></canvas><canvas class="leaf r"></canvas>
+      <button id="seal" aria-label="Open your birthday card"><span>God grant you many years</span></button>
     </div>
   </div>
 </div>
@@ -179,34 +173,19 @@ body.sheet-on .sheet{transform:translate(-50%,0)}
 const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const card = $('#card'), glc = $('#gl'), fxc = $('#fx'), titleEl = $('#title'), panelEl = $('#panel');
-const msgEl = $('#msg'), editEl = $('#edit'), doors = $('#doors');
+const msgEl = $('#msg'), doors = $('#doors'), leaves = [...document.querySelectorAll('.leaf')], sealEl = $('#seal'), flashEl = $('#flash');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const store = {
-  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
-};
 
-/* ---------- the message travels inside the link, after the # ---------- */
-function enc(s){ const b = new TextEncoder().encode(s); let bin = ''; for (let i=0;i<b.length;i++) bin += String.fromCharCode(b[i]);
-  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-function dec(s){ try { s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '=';
-  const bin = atob(s), b = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) b[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(b); } catch(e){ return ''; } }
-
-let mode = 'view', text = '';
-(function pickMode(){
-  const h = location.hash;
-  if (h === '#write') { mode = 'write'; text = store.get('gm.draft') || ''; return; }
-  if (h.startsWith('#m=')) { text = dec(h.slice(3)).trim(); if (text) { store.set('gm.received', text); return; } }
-  text = store.get('gm.received') || 'Happy Birthday, Greek Mama.\n\nGod grant you many years.';
-})();
-card.classList.remove('view'); card.classList.add(mode);
-addEventListener('hashchange', () => location.reload());
+/* ---------- the letter. It is part of the card: no link, no screen and no saved setting can change it ---------- */
+const LETTER = Object.freeze({
+  hello: 'Dear Mom,',
+  body: 'Today I just want to thank you for always looking after me and believe in me so much so thats it makes me better everyday. I thank God that he has blessed me with such a loving Mother thats stalks my location every minute of the day and worries because she loves me. I Pray that God blesses you today with happiness and joy and that we may share many more birthday\'s together. Thank you for also taking care of me and my brothers everyday cooking and cleaning for us I hope you know we appreciate everything you do. I love you Mom I hope you have an amazing Birthday.',
+  bye: 'love, Rocco'
+});
 
 /* ---------- words become spans so they can appear one by one and be drawn into the picture ---------- */
-function splitInto(el, str, kind){
+function splitInto(el, str, kind, i = 0){
   el.textContent = '';
-  let i = 0;
   const lines = str.split('\n');
   lines.forEach((line, li) => {
     if (kind === 'ch' || kind === 'c') {
@@ -223,20 +202,17 @@ function splitInto(el, str, kind){
   return i;
 }
 titleEl.querySelectorAll('[data-split]').forEach(el => splitInto(el, el.textContent, el.dataset.split));
-let shownText = null;
-function renderMessage(){
-  if (text === shownText) return;
-  shownText = text;
-  msgEl.textContent = '';
-  const inner = document.createElement('div');
-  const n = splitInto(inner, text, 'w');
-  inner.style.setProperty('--step', Math.max(12, Math.min(45, 4200 / Math.max(n,1))) + 'ms');
+(function writeLetter(){
+  const inner = document.createElement('div'); let n = 0;
+  for (const k of ['hello', 'body', 'bye']) { const p = document.createElement('p'); p.className = k; n = splitInto(p, LETTER[k], 'w', n); inner.append(p); }
+  inner.style.setProperty('--step', Math.max(12, Math.min(45, 4200 / n)) + 'ms');
   msgEl.append(inner);
-}
+})();
 
 /* ---------- layout: one set of numbers drives the picture and the words ---------- */
 let L = null, dpr = 1;
 function safeInsets(){ const cs = getComputedStyle($('#safe')); return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 }; }
+const place = (el, x0, y0, x1, y1) => Object.assign(el.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: Math.max(40, y1 - y0) + 'px' });
 function layout(){
   const vw = innerWidth, vh = innerHeight, framed = vw / vh > 0.74;
   let W = vw, H = vh;
@@ -255,31 +231,40 @@ function layout(){
   Object.assign(titleEl.style, { left: I[0] + 'px', width: Iw + 'px', top: (I[1] + 1.2 * c) + 'px' });
   const gw = gm.scrollWidth; if (gw > Iw * 0.95) { big *= Iw * 0.95 / gw; gm.style.fontSize = big + 'px'; }
   const th = titleEl.offsetHeight;
-  // temple
+  // temple: roof, beam, columns, steps
   const tx0 = I[0] + 1.2 * c, tx1 = I[2] - 1.2 * c, TW = tx1 - tx0;
-  const ya = I[1] + 1.2 * c + th + 0.7 * c, ph = TW * 0.17, eh = 3.2 * c, pw = 5 * c, sh = 3.6 * c;
+  const ya = I[1] + 1.2 * c + th + 0.7 * c, ph = TW * 0.185, eh = 4.6 * c, pw = 5.6 * c, sh = 4.5 * c;
   const ysb = I[3] - 1.2 * c, ys = ysb - sh, ye = ya + ph + eh;
-  const P = [tx0 + pw, ye, tx1 - pw, ys];
-  Object.assign(panelEl.style, { left: P[0] + 'px', top: P[1] + 'px', width: (P[2] - P[0]) + 'px', height: Math.max(40, P[3] - P[1]) + 'px' });
-  const by = frame[3] - F * 0.5 - 20;
-  $('#menuBtn').style.top = by + 'px'; $('#sendBtn').style.top = by + 'px';
+  const O = [tx0 + pw, ye, tx1 - pw, ys];                  // the opening between the columns
+  const P = [O[0] + 0.7 * c, ye, O[2] - 0.7 * c, ys];      // the sheet hung in it
+  place(panelEl, P[0], P[1], P[2], P[3]);
+  $('#menuBtn').style.top = (frame[3] - F * 0.5 - 20) + 'px';
   dpr = Math.min(window.devicePixelRatio || 1, 3);
-  const X = [(tx0 + tx1) / 2, ya + ph - 1.1 * c - ph * .27 * 1.2];      // where the cross sits
-  L = { W, H, c, F, frame, I, T: [tx0, ya, tx1, ysb], G: [ph, eh, pw, sh], P, X };
+  const X = [(tx0 + tx1) / 2, ya + ph - 5.2 * c];                              // where the cross sits
+  const S = [(I[0] + I[2]) / 2, (I[1] + I[3]) / 2, Math.min(W * 0.25, 100)];   // the seal on the doors
+  const mid = (I[0] + I[2]) / 2;
+  place(leaves[0], I[0], I[1], mid, I[3]); place(leaves[1], mid, I[1], I[2], I[3]);
+  place(flashEl, I[0], I[1], I[2], I[3]);
+  place(sealEl, S[0] - S[2], S[1] - S[2], S[0] + S[2], S[1] + S[2]);
+  const TB = [I[0], I[1] + 1.2 * c, Iw, th];                                  // the block the greeting and her name sit in
+  L = { W, H, c, F, frame, I, TB, T: [tx0, ya, tx1, ysb], G: [ph, eh, pw, sh], O, P, X, S };
   fitMessage();
 }
 function fitMessage(){
-  if (mode === 'write') { text = editEl.value; }
-  renderMessage();
   let fs = 23;
-  card.style.setProperty('--fs', fs + 'px');
-  while (fs > 16 && msgEl.scrollHeight > msgEl.clientHeight + 1) { fs -= 0.5; card.style.setProperty('--fs', fs + 'px'); }
+  const set = () => { card.style.setProperty('--fs', fs + 'px'); card.style.setProperty('--lh', fs < 16 ? '1.26' : '1.3'); };   // small type sets a little tighter
+  set();
+  while (fs > 14 && msgEl.scrollHeight > msgEl.clientHeight + 1) { fs -= 0.5; set(); }
+  moreMark();
 }
+function moreMark(){ panelEl.classList.toggle('more', msgEl.scrollHeight - msgEl.scrollTop - msgEl.clientHeight > 6); }
+msgEl.addEventListener('scroll', moreMark, { passive: true });
 
-/* ---------- WebGL: the stone, gold and enamel are carved once, then lit every frame ---------- */
+/* ---------- WebGL: the stone, gold, enamel and paper are carved once as heights, then lit every frame ---------- */
 const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS_BAKE = `precision highp float;
-uniform vec2 uRes; uniform float uDpr,uC,uMode,uPass; uniform vec4 uFrame,uT,uG,uP;
+uniform vec2 uRes; uniform float uDpr,uC,uMode,uPass; uniform vec4 uFrame,uT,uG,uP,uTB; uniform vec3 uS; uniform sampler2D uSeal,uTitle;
+const float FL=3.2;   // the frame stands this far, in units of c, in front of what it holds
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -305,53 +290,117 @@ float rosH(vec2 r,float R,float n){float l=length(r);float th=atan(r.y,r.x);
 float crossSd(vec2 q,float R,float lowR,float w,float k){float ax=abs(q.x),ay=abs(q.y);
   float Ry=q.y>0.?lowR:R;
   return min(max(ax-(w+k*ay),ay-Ry),max(ay-(w+k*ax),ax-R));}
+// the temple. Heights are how far each stone stands toward her: steps nearest, then the beam and roof edge, the columns, the sheet, the sky
 float templeH(vec2 p,out float m){
   float c=uC;m=0.;
   float cx=(uT.x+uT.z)*.5,hw=(uT.z-uT.x)*.5;
   float ya=uT.y,ysb=uT.w,ph=uG.x,eh=uG.y,pw=uG.z,sh=uG.w;
   float yb=ya+ph,ye=yb+eh,ys=ysb-sh;
-  float ax=abs(p.x-cx);
-  if(p.x>uP.x&&p.x<uP.z&&p.y>uP.y&&p.y<uP.w){m=3.;return .3*c;}
+  float sx=p.x-cx,ax=abs(sx);
+  float sky=.5*c;
+  if(p.y>=ysb)return sky;
+  // three steps: each lower course stands further forward, its tread tilted up to the light, its blocks jointed
   if(p.y>=ys){
-    if(p.y<ysb){float st=sh/3.;float i=floor((p.y-ys)/st);float ext=hw+.4*c*i;
-      if(ax<ext){m=2.;float ly=p.y-ys-i*st;return (1.5+.75*i)*c+min(min(ly,ext-ax)*1.3,.4*c);}}
-    return 0.;}
+    float st=sh/3.;float i=floor((p.y-ys)/st);float ext=hw+(.15+.42*i)*c;
+    if(ax<ext){
+      float ly=p.y-ys-i*st;float tr=st*.42;
+      float z1=(3.05+.6*i)*c;
+      float z=ly<tr?mix(z1-.6*c,z1,ly/tr):z1-.16*c*(ly-tr)/(st-tr);
+      z-=max(.3*c-(ext-ax)*1.2,0.);
+      float bw=25.*c;float off=bw*(.5+.37*i);float jx=mod(sx+off,bw);
+      z-=.13*c*(1.-smoothstep(0.,.15*c,min(jx,bw-jx)));
+      m=2.+.4*hash(vec2(floor((sx+off)/bw),i+3.));
+      return z;}
+    return sky;}
   if(p.y<yb){
-    float hwo=hw+.6*c;vec2 nn=normalize(vec2(ph,-hwo));
+    float hwo=hw+.45*c;vec2 nn=normalize(vec2(ph,-hwo));
     float ds=-dot(vec2(ax,p.y-ya),nn);float db=yb-p.y;
     if(ds>0.){
-      float rc=1.5*c,bc=1.1*c;
-      if(ds<rc){m=2.;return 2.5*c+min(min(ds,rc-ds)*1.3,.45*c);}
-      if(db<bc){m=2.;return 2.3*c+min(min(db,bc-db)*1.3,.35*c);}
-      float h=.8*c;float R=ph*.27;
-      vec2 r=p-vec2(cx,yb-bc-R*1.2);
-      float cs=crossSd(r,R,R,R*.16,.16);
-      if(cs<0.){m=1.;return h+.3*c+min(-cs*1.5,.5*c);}
-      float ring=abs(length(r)-R*1.32)-.28*c;      // a thin halo round the cross
-      if(ring<0.&&cs>.35*c){m=1.;return h+.15*c+min(-ring*1.5,.3*c);}
-      return h;}
-    return 0.;}
+      float rc=2.*c,bc=1.3*c;
+      if(ds<rc){m=2.15;float t=ds/rc;                     // the raking edge of the roof: fillet, curve, fillet
+        float z=t<.22?3.95:t<.68?3.95-.55*(.5-.5*cos(3.14159*(t-.22)/.46)):3.3;
+        return z*c-max(.25*c-ds*1.2,0.);}
+      if(db<bc){m=2.05;return (db/bc<.55?3.75:3.4)*c;}
+      // the gable: plain marble set back, and on it one gold cross
+      float h=2.2*c;
+      vec2 r=p-vec2(cx,yb-bc-3.9*c);
+      float cs=crossSd(r,2.2*c,3.5*c,.42*c,.07);
+      if(cs<0.){m=1.;return h+.5*c+min(-cs*1.6,.6*c);}
+      m=2.1;return h;}
+    // her name and the greeting are solid gold, standing off the enamel: drawn once as a mask, pressed into heights here
+    vec2 tu=(p-uTB.xy)/uTB.zw;
+    if(tu.x>0.&&tu.x<1.&&tu.y>0.&&tu.y<1.){
+      vec2 e1=vec2(.6)/uTB.zw,e2=vec2(1.7)/uTB.zw;
+      float a=texture2D(uTitle,tu).a*.2
+        +(texture2D(uTitle,tu+vec2(e1.x,0.)).a+texture2D(uTitle,tu-vec2(e1.x,0.)).a+texture2D(uTitle,tu+vec2(0.,e1.y)).a+texture2D(uTitle,tu-vec2(0.,e1.y)).a)*.12
+        +(texture2D(uTitle,tu+e2).a+texture2D(uTitle,tu-e2).a+texture2D(uTitle,tu+vec2(e2.x,-e2.y)).a+texture2D(uTitle,tu+vec2(-e2.x,e2.y)).a)*.08;
+      if(a>.42){m=1.;return sky+.14*c+1.5*c*smoothstep(.5,1.,a);}}   // thin strokes lie nearly flat, thick ones swell
+    return sky;}
   if(p.y<ye){
-    if(ax<hw+.3*c){m=2.;float ly=(p.y-yb)/eh;
-      if(ly<.36){float dw=1.5*c;float dx=mod(p.x-cx+dw*.25,dw);return (dx<dw*.5?2.35:1.7)*c;}
-      if(ly<.5){m=1.;return 1.9*c+.25*c*sin(3.14159*(ly-.36)/.14);}
-      return 2.05*c+min(min(ly-.5,1.-ly)*eh*1.3,.3*c);}
-    return 0.;}
+    if(ax<hw+.15*c){float ly=(p.y-yb)/eh;
+      if(ly<.2){float dw=1.3*c;float dx=mod(sx+dw*.25,dw);m=2.1;return (dx<dw*.5?3.55:3.05)*c;}   // dentils
+      if(ly<.29){m=1.;return 3.25*c+.28*c*sin(3.14159*(ly-.2)/.09);}                             // a gold bead
+      if(ly<.7){                                                                                 // frieze: grooved blocks and plain ones in turn
+        float n=max(3.,floor(2.*hw/(6.2*c)+.5));float tp=2.*hw/n;
+        float k=(sx+hw)/tp;float tx=(fract(k)-.5)*tp;float tw=1.25*c;
+        if(abs(tx)<tw){m=2.3;float gd=1.-abs(fract(tx/tw*1.5+.5)-.5)*2.;
+          return 3.3*c-.3*c*max(1.-gd*2.2,0.)*step(.14,(ly-.29)/.41);}
+        m=2.+.4*hash(vec2(floor(k+.5),9.));return 2.95*c;}
+      if(ly<.78){m=2.2;return 3.4*c;}                                                            // fillet
+      m=2.+.4*hash(vec2(step(0.,sx),5.));                                                        // the beam: two blocks, two faces
+      return (ly<.9?3.15:3.05)*c-.12*c*(1.-smoothstep(0.,.14*c,ax));}
+    return sky;}
+  // the columns
   if(ax>hw-pw&&ax<hw){
-    m=2.;float lx=hw-ax;float ly=p.y-ye;float tot=ys-ye;
-    float u=lx/pw*2.-1.;float cyl=sqrt(max(1.-u*u,0.));
-    if(ly<.9*c)return 3.1*c;
-    if(ly<2.1*c){float k=(ly-.9*c)/(1.2*c);return 1.3*c+1.8*c*sqrt(max(1.-u*u*(.7+.3*k),0.));}
-    if(ly>tot-1.5*c){float k=(ly-(tot-1.5*c))/(1.5*c);return 1.2*c+1.5*c*cyl+.55*c*sin(3.14159*k);}
-    float t=fract(lx/pw*6.)*2.-1.;
-    return 1.2*c+1.6*c*cyl-.34*c*sqrt(max(1.-t*t,0.))*(.35+.65*cyl);}
-  return 0.;}
+    float lx=hw-ax;float ly=p.y-ye;float tot=ys-ye;float lb=tot-ly;
+    float au=abs(lx/pw*2.-1.);float z=-1.;
+    float sq=max(.2*c-(1.-au)*pw*.6,0.);
+    if(ly<.95*c){z=3.25*c-sq;m=2.25;}                                                  // the square slab
+    else if(ly<2.1*c){float k=(ly-.95*c)/(1.15*c);float rw=mix(.98,.8,sqrt(k));          // the cushion under it
+      if(au<rw){float s=au/rw;z=(1.35+1.75*sqrt(1.-s*s)+.25*(1.-k))*c;m=2.25;}}
+    else if(lb<.85*c){z=3.2*c-sq;m=2.05;}                                              // the foot block
+    else if(lb<2.1*c){float k=(lb-.85*c)/(1.25*c);                                       // a round moulding, then the curve into the shaft
+      float rw=k<.55?.86+.12*sin(3.14159*k/.55):mix(.84,.8,(k-.55)/.45);
+      if(au<rw){float s=au/rw;z=(1.35+1.75*sqrt(1.-s*s))*c+(rw-.8)*1.2*c;m=2.05;}}
+    else{                                                                                // the shaft: narrower at the top, flutes that crowd toward its edges
+      float k=(ly-2.1*c)/(tot-4.2*c);float rw=mix(.74,.8,pow(k,.8));
+      if(au<rw){float s=au/rw;float th=asin(s);float cz=cos(th);
+        float f=fract(th/3.14159*9.+.5);
+        z=(1.35+1.75*cz)*c-.36*c*sqrt(max(f*(1.-f),0.))*cz;
+        float jd=abs(fract(k*4.+.5)-.5)*(tot-4.2*c)*.25;                                 // four drums
+        z-=.08*c*(1.-smoothstep(0.,.11*c,jd));
+        if(ly<2.76*c)z+=.1*c*sin(3.14159*fract((ly-2.1*c)/(.22*c)));                     // three rings under the cushion
+        m=2.+.4*hash(vec2(floor(k*4.),step(0.,sx)+2.));}}
+    if(z>0.)return z;}
+  // between the columns: one sheet of paper, its long edges torn by hand
+  if(ax<hw){
+    float wob=(fbm(vec2(p.y*.07,step(0.,sx)*9.))-.5)*.7*c+(noise(vec2(p.y*1.1,3.))-.5)*.05*c;
+    float de=min(p.x-uP.x,uP.z-p.x)-(.62*c+wob);
+    if(de>0.){m=3.;
+      return 1.*c-.3*c*(1.-smoothstep(0.,.55*c,de))+.0016*c*sin(6.28318*p.y/(.5*c))+.004*c*noise(p*1.9);}}
+  return sky;}
+// the doors: gold rails, enamel panels with a cross in each, and one seal across both leaves
 float doorH(vec2 p,out float m){
-  float c=uC;float F=11.6*c;
+  float c=uC;float F=11.6*c;float DL=2.4*c;
   vec4 I=vec4(uFrame.xy+F,uFrame.zw-F);
   float cx=(I.x+I.z)*.5;float lx=abs(p.x-cx);float lw=(I.z-I.x)*.5;
+  vec2 sv=p-uS.xy;float sl=length(sv);float R=uS.z;
+  if(sl<R){
+    if(lx<.09*c){m=4.;return DL;}
+    float rr=sl/R;float zb=DL+2.5*c+.55*c*sqrt(1.-rr*rr)+.05*c*(fbm(p*.2/c)-.5);
+    m=1.;
+    if(rr>.925)return zb-.6*c+.55*c*sin(3.14159*(rr-.925)/.075);            // rolled rim
+    if(rr>.66){vec2 uv=sv/(2.*R)+.5;float e=1.3/1024.;                         // the words, raised
+      float a=texture2D(uSeal,uv).a*.4+(texture2D(uSeal,uv+vec2(e,0.)).a+texture2D(uSeal,uv-vec2(e,0.)).a
+        +texture2D(uSeal,uv+vec2(0.,e)).a+texture2D(uSeal,uv-vec2(0.,e)).a)*.15;
+      if(a<.45){m=0.;return zb-.5*c;}                                         // gold words on a band of enamel
+      return zb-.3*c+.34*c*a;}
+    if(rr>.61)return zb-.15*c+.3*c*sin(3.14159*(rr-.61)/.05);               // inner bead
+    float cs=crossSd(sv+vec2(0.,R*.09),R*.29,R*.46,R*.058,.12);
+    if(cs<0.)return zb-.4*c+min(-cs*1.5,.6*c);
+    m=0.;return zb-.65*c;}
   if(lx<.3*c){m=4.;return 0.;}
-  m=1.;float top=1.7*c;
+  m=1.;float top=1.7*c+DL;
   float g=2.*c;float chh=(I.w-I.y-g*3.)*.5;
   float ry=p.y-I.y-g;float i=floor(ry/(chh+g));float ly=ry-i*(chh+g);
   vec2 hb=vec2((lw-2.*g)*.5,chh*.5);
@@ -361,13 +410,13 @@ float doorH(vec2 p,out float m){
     if(e<1.1*c)return top-e*1.1;
     float fl=top-1.21*c;
     if(e>1.9*c&&e<2.8*c){float t=(e-2.35*c)/(.45*c);return fl+.5*c*sqrt(max(1.-t*t,0.));}
-    float R=hb.x*.52;
+    float R2=hb.x*.52;
     vec2 qc=vec2(q.x,q.y+(i<.5?chh*.1:-chh*.15));
-    float cs=crossSd(qc,R,R*1.55,R*.15,.15);
+    float cs=crossSd(qc,R2,R2*1.55,R2*.15,.15);
     if(cs<0.)return fl+.35*c+min(-cs*1.4,.7*c);
-    float rh=rosH(qc,R*.3,8.);if(rh>0.)return fl+.9*c+rh;
+    float rh=rosH(qc,R2*.3,8.);if(rh>0.)return fl+.9*c+rh;
     m=0.;return fl;}
-  return top;}
+  return top+.42*c*sin(3.14159*clamp(-e/g,0.,1.))+.05*c*(fbm(p*.2/c)-.5);}   // the rails are rounded like polished bars, so the light runs along them
 float H(vec2 p,out float m){
   float c=uC;
   vec2 lo=p-uFrame.xy,hi=uFrame.zw-p;
@@ -377,7 +426,7 @@ float H(vec2 p,out float m){
   float d1=a+b,d2=d1+band,d3=d2+b,F=d3+cy;
   if(d<F){
     bool horiz=(d==lo.y||d==hi.y);
-    float base=1.3*c;
+    float base=(1.3+FL)*c;
     if(d<a){m=2.;return base+.5*c+min(min(d,a-d)*1.3,.5*c);}
     if(d<d1||(d>=d2&&d<d3)){m=1.;                 // strings of gold pearls
       float dc=d<d1?d-(a+b*.5):d-(d2+b*.5);
@@ -409,23 +458,34 @@ float H(vec2 p,out float m){
       float sd=max(keySd(q),bx(q,vec2(0.),vec2(6.*n+1.,5.)))*c;
       if(sd<0.){m=1.;return ground+.25*c+min(-sd*1.5,.5*c);}
       m=0.;return ground;}
-    m=2.;float t=(d-d3)/cy;return base*(.5+.5*cos(3.14159*t));}
+    m=2.;float t=(d-d3)/cy;return mix(uMode<.5?.5*c:3.4*c,base,.5+.5*cos(3.14159*t));}   // the frame's inner slope, down to what it holds
   if(uMode<.5)return templeH(p,m);
   return doorH(p,m);}
 vec3 albedo(vec2 p,float m){
+  vec2 q=p*4.43/uC;
   if(m<.5){float f=fbm(p*.02+3.);float f2=fbm(p*.07+f*2.+20.);
     vec3 b=mix(vec3(.012,.036,.19),vec3(.03,.115,.47),smoothstep(.2,.8,f));
     b=mix(b,vec3(.07,.21,.64),smoothstep(.55,.85,f2)*.5);
     float cal=pow(1.-abs(sin((p.x*.9-p.y*.5)*.02+fbm(p*.014+31.)*8.)),14.);
     return mix(b,vec3(.5,.62,.86),cal*.1*smoothstep(.4,.7,f));}
   if(m<1.5)return vec3(.5+.45*(noise(vec2(p.x*.5,p.y*2.6))-.5));
-  if(m<2.5){float w=fbm(p*.011+vec2(1.3,7.));
-    float v1=pow(1.-abs(sin((p.x*.55+p.y)*.021+w*9.)),10.);
-    float v2=pow(1.-abs(sin((p.x-p.y*.4)*.05+fbm(p*.03+11.)*7.)),16.);
-    vec3 b=mix(vec3(.962,.956,.945),vec3(.905,.91,.93),smoothstep(.3,.7,fbm(p*.006+5.)));
-    b=mix(b,vec3(.58,.6,.65),v1*.4*smoothstep(.25,.6,w));
-    return mix(b,vec3(.74,.75,.78),v2*.16);}
-  if(m<3.5)return vec3(1.)-.008*noise(p*.9);
+  if(m<2.5){                                        // Pentelic marble: warm white, a faint grey vein, honey where it has aged, a fine grain
+    float tone=(m-2.)/.4;
+    float w=fbm(q*.012+vec2(1.3,7.));float w2=fbm(q*.034+w*3.+11.);
+    float v1=pow(1.-abs(sin((q.x*.6+q.y)*.024+w*8.)),12.);
+    float v2=pow(1.-abs(sin((q.x-q.y*.45)*.06+w2*6.)),18.);
+    vec3 b=mix(vec3(.93,.905,.855),vec3(.875,.86,.835),smoothstep(.3,.72,fbm(q*.008+5.)));
+    b=mix(b,vec3(.87,.79,.64),smoothstep(.5,.8,w2)*.2);
+    b=mix(b,vec3(.55,.55,.58),v1*.3*smoothstep(.3,.62,w));
+    b=mix(b,vec3(.68,.67,.68),v2*.14);
+    return b*(.93+.09*tone)*(.975+.05*noise(q*1.7));}
+  if(m<3.5){                                        // laid paper: faint ribs, a chain line now and then, a few fibres
+    float laid=.5+.5*sin(6.28318*p.y/(.5*uC));
+    float chain=1.-smoothstep(0.,.07*uC,abs(mod(p.x,5.2*uC)-2.6*uC));
+    vec3 b=vec3(.992,.982,.955)*(.985+.03*fbm(q*.05+40.));
+    b*=1.-.012*laid-.018*chain;
+    b-=vec3(.03,.035,.05)*smoothstep(.8,.88,noise(q*vec2(.8,2.9)+70.));
+    return b;}
   return vec3(.012,.03,.11);}
 float gloss(float m){return m<.5?.5:m<1.5?1.:m<2.5?.25:m<3.5?0.:.1;}
 void main(){
@@ -439,7 +499,7 @@ void main(){
       float hx=H(p+vec2(e,0.),mm),hy=H(p+vec2(0.,e),mm);
       vec3 n=normalize(vec3(clamp(h-hx,-1.6,1.6),clamp(h-hy,-1.6,1.6),e*.9));
       float fl=0.;if(m<.5){float r=hash(floor(p*.7));if(r>.9935&&fbm(p*.045+60.)>.52)fl=.3+.7*fract(r*77.);}
-      acc+=vec4(n.xy*.5+.5,h/(4.*uC),fl);
+      acc+=vec4(n.xy*.5+.5,h/(8.*uC),fl);
     }else{acc+=vec4(albedo(p,m),gloss(m));}
   }
   gl_FragColor=acc*.25;}`;
@@ -448,10 +508,10 @@ uniform sampler2D uH; uniform vec2 uRes; uniform float uDpr,uC;
 void main(){
   vec2 uv=gl_FragCoord.xy/uRes;vec2 px=uDpr/uRes*uC;float h=texture2D(uH,uv).b;float ao=0.;
   for(int i=0;i<12;i++){float a=float(i)*.5236+.2;vec2 d=vec2(cos(a),sin(a))*px;
-    ao+=max(texture2D(uH,uv+d*.9).b-h,0.)+.7*max(texture2D(uH,uv+d*2.).b-h,0.)+.4*max(texture2D(uH,uv+d*3.8).b-h,0.);}
-  gl_FragColor=vec4(vec3(1.-clamp(ao/12.*1.35,0.,1.)),1.);}`;
+    ao+=min(max(texture2D(uH,uv+d*.9).b-h,0.),.15)+.7*min(max(texture2D(uH,uv+d*2.).b-h,0.),.15)+.4*min(max(texture2D(uH,uv+d*3.8).b-h,0.),.15);}
+  gl_FragColor=vec4(vec3(1.-clamp(ao/12.*2.7,0.,1.)),1.);}`;
 const FS_LIGHT = `precision highp float;
-uniform sampler2D uA,uB,uO; uniform vec2 uRes,uLight; uniform float uDpr,uC,uTime,uGlow,uRay; uniform vec3 uX;
+uniform sampler2D uA,uB,uO; uniform vec2 uRes,uLight,uPar; uniform float uDpr,uC,uTime,uGlow,uRay,uSeam; uniform vec3 uX; uniform vec4 uI;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 // the room the card sits in: a long soft light above, a rim light to the right, darkness below
 vec3 studio(vec3 R){
@@ -459,19 +519,30 @@ vec3 studio(vec3 R){
   float rim=smoothstep(.5,.9,R.x)*.55;
   float fill=smoothstep(-.2,.9,R.z)*.5;
   vec3 c=vec3(.09,.075,.06)+vec3(1.,.97,.9)*top*1.3+vec3(.93,.9,1.)*rim+vec3(1.3,1.26,1.2)*fill;
+  // two light boxes, as in a product studio: their clean edges are what make metal read as metal
+  vec2 a=R.xy/max(R.z+1.,.3);
+  float b1=(1.-smoothstep(0.,.035,abs(a.x+.26)-.2))*(1.-smoothstep(0.,.035,abs(a.y+.4)-.11));
+  float b2=(1.-smoothstep(0.,.02,abs(a.x-.5)-.035))*(1.-smoothstep(0.,.06,abs(a.y+.05)-.42));
+  c+=vec3(1.,.98,.94)*b1*1.5+vec3(.9,.94,1.)*b2;
   return mix(c,vec3(.03,.05,.15),smoothstep(.15,.8,R.y)*.85);}
 void main(){
-  vec2 uv=gl_FragCoord.xy/uRes;
+  // depth: step down through the layers, nearest first. The frame holds still; what lies deeper inside it slides as the card tilts
+  vec2 uv0=gl_FragCoord.xy/uRes;vec2 uv=uv0;
+  for(int i=0;i<8;i++){
+    float hl=.72-float(i)*.09;
+    uv=uv0-uPar*(hl-.6);
+    if(texture2D(uA,uv).b>=hl)break;}
   vec4 A=texture2D(uA,uv),B=texture2D(uB,uv);float ao=texture2D(uO,uv).r;
   vec3 n;n.xy=A.rg*2.-1.;n.z=sqrt(max(1.-dot(n.xy,n.xy),.03));n=normalize(n);
-  float h=A.b*4.*uC;float g=B.a;float wG=smoothstep(.62,.9,g);
-  vec2 pc=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr;
+  float h=A.b*8.*uC;float g=B.a;float wG=smoothstep(.62,.9,g);
+  float wM=smoothstep(.12,.2,g)*(1.-smoothstep(.3,.4,g));float wP=1.-smoothstep(.02,.08,g);
+  vec2 pc=vec2(uv.x*uRes.x,(1.-uv.y)*uRes.y)/uDpr;
   vec3 L=normalize(vec3(-.42+uLight.x*.75,-.55+uLight.y*.75,.62));
   vec2 dir=L.xy/max(length(L.xy),.001);float tanE=L.z/max(length(L.xy),.05);
   float occ=0.;
   for(int i=1;i<=8;i++){float t=uC*.32*float(i)*(1.+.12*float(i));
     vec2 q=uv+vec2(dir.x,-dir.y)*t*uDpr/uRes;
-    float hq=texture2D(uA,q).b*4.*uC;
+    float hq=texture2D(uA,q).b*8.*uC;
     occ+=smoothstep(0.,uC*.7,hq-h-t*tanE*.7)*(1.-float(i)/10.);}
   occ=min(occ/2.6,1.);
   vec3 V=vec3(0.,0.,1.);vec3 Hh=normalize(L+V);
@@ -482,28 +553,35 @@ void main(){
   vec3 Rd=reflect(-V,n);Rd.xy+=uLight*.3;Rd=normalize(Rd);
   float spd=pow(max(dot(n,Hh),0.),60.);
   dcol+=(max(studio(Rd)-.62,0.)*.5+spd*.8*vec3(.8,.88,1.))*min(g,.5)*1.2;
-  dcol*=mix(vec3(.5,.53,.64),vec3(1.),ao);
+  // in the grooves marble keeps a warm, dusty shade; paper only greys a little
+  dcol*=mix(mix(mix(vec3(.5,.53,.64),vec3(.6,.51,.42),wM),vec3(.8,.79,.78),wP),vec3(1.),ao);
   // gold: a mirror with a colour. fine scratches spread the reflection a little
   vec3 mn=normalize(n+vec3((B.r-.5)*.12,(hash(floor(pc*2.))-.5)*.05,0.));
-  vec3 R=reflect(-V,mn);R.xy+=uLight*.4;R=normalize(R);
+  vec3 R=reflect(-V,mn);R.xy+=uLight*.4+(uv-.5)*vec2(.7,-1.1);R=normalize(R);   // each part of the card mirrors a different part of the room
   float sheen=pow(.5+.5*sin((pc.x*.8+pc.y)*.011-uTime*.8),30.);
   float spg=pow(max(dot(mn,Hh),0.),80.);
   vec3 F0=vec3(1.,.77,.34);
-  vec3 gcol=F0*studio(R)*1.12+vec3(1.,.94,.78)*(spg*1.2+sheen*.3);
+  vec3 gcol=F0*studio(R)*1.12+vec3(1.,.94,.78)*(spg*1.2+sheen*.1);
   gcol*=mix(.42,1.,ao);
   vec3 col=mix(dcol,gcol,wG);
   col+=vec3(1.,.86,.5)*A.a*(.5+.5*sin(uTime*1.9+A.a*60.+uLight.x*9.))*(1.-wG);
-  col*=mix(vec3(.46,.5,.66),vec3(1.),1.-occ*.74);
+  col*=mix(mix(vec3(.46,.5,.66),vec3(.68,.7,.78),wP),vec3(1.),1.-occ*.74);
   vec2 rv=pc-uX.xy;float rl=length(rv);float ang=atan(rv.y,rv.x);
   float rays=pow(.5+.5*sin(ang*12.+uTime*.22),3.)*(.55+.45*sin(ang*5.-uTime*.15+1.));
   float sky=smoothstep(.38,.5,g)*(1.-smoothstep(.55,.7,g));
-  col+=vec3(1.,.84,.48)*(rays*exp(-rl/uX.z)*.6+exp(-rl/(uX.z*.2))*.4)*sky*uRay;
+  col+=vec3(1.,.84,.48)*(rays*exp(-rl/uX.z)*.16+exp(-rl/(uX.z*.22))*.1)*sky*uRay;
+  // before the doors part, light from inside finds the line between them
+  float sd=abs(pc.x-(uI.x+uI.z)*.5);
+  col+=vec3(1.,.8,.46)*uSeam*(exp(-sd/(uC*.45))*1.05+exp(-sd/(uC*3.5))*.14*uSeam)*step(uI.y,pc.y)*step(pc.y,uI.w);
   // the lens: darker corners, a touch of grain
-  vec2 vq=uv-.5;col*=1.-dot(vq,vq)*.22*(1.-step(g,.02));
+  vec2 vq=uv0-.5;col*=1.-dot(vq,vq)*.22*(1.-step(g,.02));
   col+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.014*(1.-step(g,.02));
-  gl_FragColor=vec4(col*uGlow,1.);}`;
+  // highlights roll off the way a camera rolls them off, in place of clipping flat
+  col*=uGlow;col=mix(col,.84+.16*(1.-exp(-(col-.84)/.16)),step(.84,col));
+  gl_FragColor=vec4(col,1.);}`;
 
-let gl = null, pBake, pLight, pAO, texA, texB, texC, fbA, fbB, fbC, glOK = false;
+let gl = null, pBake, pLight, pAO, sealTex = null, titleTex = null, glOK = false;
+const sets = { door: null, temple: null };
 const uni = (p, n) => (p._u[n] !== undefined ? p._u[n] : (p._u[n] = gl.getUniformLocation(p, n)));
 function program(fs){
   const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -513,14 +591,20 @@ function program(fs){
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   p._u = {}; return p;
 }
-function target(){
+function texture(){
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-  return [t, f];
+  return t;
 }
+function target(){
+  const t = texture(), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return { t, f };
+}
+// one set holds a carved scene: A heights and slopes, B colour and shine, O the shade in its grooves
+const makeSet = () => ({ A: target(), B: target(), O: target() });
+function dropSet(k){ const s = sets[k]; if (!s || !gl) return; for (const x of [s.A, s.B, s.O]) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); } sets[k] = null; }
 function initGL(){
   try {
     gl = glc.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
@@ -529,208 +613,233 @@ function initGL(){
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    [texA, fbA] = target(); [texB, fbB] = target(); [texC, fbC] = target();
+    sets.temple = makeSet(); sets.door = opened ? null : makeSet();
+    sealTex = texture(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    titleTex = texture(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     glOK = true;
   } catch (e) { console.error('card graphics unavailable:', e.message); glOK = false; card.classList.add('nogl'); }
   return glOK;
 }
+// the words round the seal are drawn once and pressed into the gold as heights
+function paintSeal(){
+  const N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const x = cv.getContext('2d'), r = N / 2 * 0.795, top = 'GOD GRANT YOU MANY YEARS', bot = 'FOR GREEK MAMA';
+  let fs = 100;
+  const setFont = () => { x.font = `700 ${fs}px Cinzel, "Trajan Pro", Palatino, Georgia, serif`; };
+  const widths = str => [...str].map(ch => x.measureText(ch).width + fs * 0.09);
+  const sum = a => a.reduce((p, v) => p + v, 0);
+  setFont();
+  fs *= (2 * Math.PI * r) / (sum(widths(top)) + sum(widths(bot)) + 4 * fs * 0.62); setFont();
+  const wt = widths(top), wb = widths(bot);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const put = (ch, a, turn) => { x.save(); x.translate(N / 2 + r * Math.cos(a), N / 2 + r * Math.sin(a)); x.rotate(a + turn); x.fillText(ch, 0, fs * 0.05); x.restore(); };
+  let a = -Math.PI / 2 - sum(wt) / r / 2;
+  [...top].forEach((ch, i) => { a += wt[i] / 2 / r; put(ch, a, Math.PI / 2); a += wt[i] / 2 / r; });
+  a = Math.PI / 2 + sum(wb) / r / 2;
+  [...bot].forEach((ch, i) => { a -= wb[i] / 2 / r; put(ch, a, -Math.PI / 2); a -= wb[i] / 2 / r; });
+  const gapMid = (sum(wt) / r / 2 + (Math.PI - sum(wb) / r / 2)) / 2 - Math.PI / 2;   // halfway between the two lines of words
+  for (const sa of [gapMid, Math.PI - gapMid]) {
+    const px = N / 2 + r * Math.cos(sa), py = N / 2 + r * Math.sin(sa), R1 = fs * 0.36, R0 = fs * 0.12;
+    x.beginPath(); for (let k = 0; k < 8; k++) { const t = k * Math.PI / 4, rr = k % 2 ? R0 : R1; x.lineTo(px + rr * Math.cos(t), py + rr * Math.sin(t)); } x.closePath(); x.fill();
+  }
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, sealTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+  gl.activeTexture(gl.TEXTURE0);
+}
+// the greeting and her name: each letter is drawn where the page laid it out, then carved in gold by the shader
+function paintTitle(){
+  titleEl.style.transform = '';
+  const bw = L.TB[2], bh = L.TB[3], ts = Math.min(3, 2048 / bw), cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(bw * ts)); cv.height = Math.max(1, Math.round(bh * ts));
+  const x = cv.getContext('2d'), tr = titleEl.getBoundingClientRect();
+  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+  for (const el of titleEl.querySelectorAll('.ch')) {
+    const r = el.getBoundingClientRect(); if (!r.width) continue;
+    const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) * ts;
+    x.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    const tm = x.measureText(el.textContent), asc = tm.fontBoundingBoxAscent || fs * .8, desc = tm.fontBoundingBoxDescent || fs * .22;
+    x.fillText(el.textContent, (r.left - tr.left) * ts, (r.top - tr.top) * ts + (r.height * ts - (asc + desc)) / 2 + asc);
+  }
+  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, titleTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+  gl.activeTexture(gl.TEXTURE0);
+}
 let scale = 1;
 function sizeGL(s){
   scale = s; glc.width = Math.round(L.W * s); glc.height = Math.round(L.H * s);
-  for (const t of [texA, texB, texC]) { gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, glc.width, glc.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); }
+  for (const set of [sets.door, sets.temple]) { if (!set) continue;
+    for (const x of [set.A, set.B, set.O]) { gl.bindTexture(gl.TEXTURE_2D, x.t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, glc.width, glc.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); } }
 }
-function bake(doorMode){
+function bake(set, doorMode){
   for (let u = 0; u < 3; u++) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, null); }
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, sealTex);
   gl.useProgram(pBake); gl.viewport(0, 0, glc.width, glc.height);
+  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, titleTex);
+  gl.uniform1i(uni(pBake,'uSeal'), 3); gl.uniform1i(uni(pBake,'uTitle'), 4); gl.uniform4fv(uni(pBake,'uTB'), L.TB);
   gl.uniform2f(uni(pBake,'uRes'), glc.width, glc.height);
   gl.uniform1f(uni(pBake,'uDpr'), glc.width / L.W); gl.uniform1f(uni(pBake,'uC'), L.c); gl.uniform1f(uni(pBake,'uMode'), doorMode);
-  gl.uniform4fv(uni(pBake,'uFrame'), L.frame); gl.uniform4fv(uni(pBake,'uT'), L.T); gl.uniform4fv(uni(pBake,'uG'), L.G); gl.uniform4fv(uni(pBake,'uP'), L.P);
-  [fbA, fbB].forEach((f, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.uniform1f(uni(pBake,'uPass'), i); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+  gl.uniform4fv(uni(pBake,'uFrame'), L.frame); gl.uniform4fv(uni(pBake,'uT'), L.T); gl.uniform4fv(uni(pBake,'uG'), L.G); gl.uniform4fv(uni(pBake,'uP'), L.O);
+  gl.uniform3fv(uni(pBake,'uS'), L.S);
+  [set.A, set.B].forEach((x, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, x.f); gl.uniform1f(uni(pBake,'uPass'), i); gl.drawArrays(gl.TRIANGLES, 0, 3); });
   // shading in the grooves, worked out once from the carved heights
-  gl.useProgram(pAO); gl.bindFramebuffer(gl.FRAMEBUFFER, fbC);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA); gl.uniform1i(uni(pAO,'uH'), 0);
+  gl.useProgram(pAO); gl.bindFramebuffer(gl.FRAMEBUFFER, set.O.f);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, set.A.t); gl.uniform1i(uni(pAO,'uH'), 0);
   gl.uniform2f(uni(pAO,'uRes'), glc.width, glc.height); gl.uniform1f(uni(pAO,'uDpr'), glc.width / L.W); gl.uniform1f(uni(pAO,'uC'), L.c);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
-function light(t, lx, ly, glowV, ray){
+// px,py: how far, in page pixels, a thing standing one full height nearer slides
+function light(set, t, lx, ly, glowV, ray, seam, px, py){
   gl.useProgram(pLight); gl.viewport(0, 0, glc.width, glc.height);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA); gl.uniform1i(uni(pLight,'uA'), 0);
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB); gl.uniform1i(uni(pLight,'uB'), 1);
-  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texC); gl.uniform1i(uni(pLight,'uO'), 2);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, set.A.t); gl.uniform1i(uni(pLight,'uA'), 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, set.B.t); gl.uniform1i(uni(pLight,'uB'), 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, set.O.t); gl.uniform1i(uni(pLight,'uO'), 2);
   gl.uniform2f(uni(pLight,'uRes'), glc.width, glc.height); gl.uniform2f(uni(pLight,'uLight'), lx, ly);
+  gl.uniform2f(uni(pLight,'uPar'), px / L.W, -py / L.H);
   gl.uniform1f(uni(pLight,'uDpr'), glc.width / L.W); gl.uniform1f(uni(pLight,'uC'), L.c);
   gl.uniform1f(uni(pLight,'uTime'), t); gl.uniform1f(uni(pLight,'uGlow'), glowV);
-  gl.uniform1f(uni(pLight,'uRay'), ray); gl.uniform3f(uni(pLight,'uX'), L.X[0], L.X[1], L.W * .36);
+  gl.uniform1f(uni(pLight,'uRay'), ray); gl.uniform1f(uni(pLight,'uSeam'), seam);
+  gl.uniform3f(uni(pLight,'uX'), L.X[0], L.X[1], L.W * .36); gl.uniform4fv(uni(pLight,'uI'), L.I);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 let opened = false;
-function paintDoors(){
-  if (!glOK || opened) return;
-  bake(1); light(2.2, 0, 0, 1, 0);
-  const url = glc.toDataURL('image/jpeg', 0.92);
-  doors.querySelectorAll('.leaf').forEach(l => { l.style.backgroundImage = `url(${url})`; l.style.backgroundSize = `${L.W}px ${L.H}px`; });
+function rebake(){
+  paintTitle(); bake(sets.temple, 0);
+  if (sets.door) { paintSeal(); bake(sets.door, 1); }
 }
 function rebuild(){
   layout();
   sizeFx();
   if (!glOK) return;
-  sizeGL(dpr); paintDoors(); bake(0);
+  sizeGL(dpr); rebake();
 }
 
-/* ---------- gold dust, petals, sparks ---------- */
+/* ---------- dust drifting in the light ---------- */
 const fctx = fxc.getContext('2d'); let fdpr = 1;
-const dust = [], petals = [], sparks = [], glints = []; let nextGlint = 0;
+const dust = [];
 const rnd = (a, b) => a + Math.random() * (b - a);
 function sizeFx(){
   fdpr = Math.min(window.devicePixelRatio || 1, 2);
   fxc.width = Math.round(L.W * fdpr); fxc.height = Math.round(L.H * fdpr);
   dust.length = 0;
-  const n = reduce ? 10 : 32;
+  const n = reduce ? 6 : 14;
   for (let i = 0; i < n; i++) dust.push({ x: rnd(0, L.W), y: rnd(0, L.H), r: rnd(.5, 1.7), vx: rnd(-4, 4), vy: rnd(-12, -3), ph: rnd(0, 6.28) });
-}
-const PETAL = ['#d6246e', '#e8478a', '#f27aa9', '#8c9a5b', '#6f7f45'];
-function addPetals(){
-  if (reduce) return;
-  for (let i = 0; i < 10; i++) petals.push({ x: rnd(0, L.W), y: rnd(-L.H, 0), s: rnd(4.5, 8), rot: rnd(0, 6.28), vr: rnd(-1.2, 1.2), vy: rnd(16, 34), ph: rnd(0, 6.28), col: PETAL[i % PETAL.length], leaf: i % 5 > 2 });
-}
-const SPARK = ['#fff3c0', '#f6d77a', '#ffffff', '#e9b949', '#9fc0ff'];
-function burst(x, y, n, power, confetti){
-  if (reduce) n = Math.ceil(n / 4);
-  for (let i = 0; i < n; i++) {
-    const a = rnd(0, 6.283), v = power * rnd(.25, 1), life = rnd(.7, confetti ? 2.6 : 1.5);
-    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (confetti ? power * .5 : 0), life, max: life, s: rnd(1, confetti ? 4.2 : 2.4),
-      col: SPARK[(Math.random() * SPARK.length) | 0], conf: confetti && Math.random() < .6, rot: rnd(0, 6.28), vr: rnd(-9, 9) });
-  }
 }
 function stepFx(dt, t){
   const c = fctx; c.setTransform(fdpr, 0, 0, fdpr, 0, 0); c.clearRect(0, 0, L.W, L.H);
   c.globalCompositeOperation = 'lighter';
   for (const d of dust) {
     d.x += d.vx * dt; d.y += d.vy * dt; if (d.y < -4) { d.y = L.H + 4; d.x = rnd(0, L.W); } if (d.x < -4) d.x = L.W + 4; if (d.x > L.W + 4) d.x = -4;
-    if (opened && d.x > L.P[0] - 4 && d.x < L.P[2] + 4 && d.y > L.P[1] - 4 && d.y < L.P[3] + 4) continue;
+    if (opened && d.x > L.P[0] - 4 && d.x < L.P[2] + 4 && d.y > L.P[1] - 4 && d.y < L.P[3] + 4) continue;   // never over her letter
     const a = (.25 + .75 * (.5 + .5 * Math.sin(t * 1.6 + d.ph))) * (opened ? .8 : .45);
     c.fillStyle = `rgba(255,222,140,${a * .22})`; c.beginPath(); c.arc(d.x, d.y, d.r * 3.2, 0, 6.283); c.fill();
     c.fillStyle = `rgba(255,244,205,${a})`; c.beginPath(); c.arc(d.x, d.y, d.r * .8, 0, 6.283); c.fill();
   }
-  for (let i = sparks.length - 1; i >= 0; i--) {
-    const s = sparks[i]; s.life -= dt; if (s.life <= 0) { sparks.splice(i, 1); continue; }
-    s.vy += (s.conf ? 150 : 190) * dt; s.vx *= (1 - 1.4 * dt); s.vy *= (1 - (s.conf ? 2.2 : .9) * dt); s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt;
-    const a = Math.min(1, s.life / s.max * 1.6);
-    if (s.conf) continue;
-    c.globalAlpha = a; c.fillStyle = s.col; c.beginPath(); c.arc(s.x, s.y, s.s, 0, 6.283); c.fill();
-    c.globalAlpha = a * .25; c.beginPath(); c.arc(s.x, s.y, s.s * 3, 0, 6.283); c.fill();
-  }
-  if (opened && !reduce && t > nextGlint) {
-    nextGlint = t + rnd(.25, .6);
-    const f = L.frame, d = rnd(2.4, 8.8) * L.c, k = Math.random(), side = (Math.random() * 4) | 0;
-    const gx = side === 0 ? f[0] + d : side === 1 ? f[2] - d : f[0] + k * (f[2] - f[0]);
-    const gy = side === 2 ? f[1] + d : side === 3 ? f[3] - d : f[1] + k * (f[3] - f[1]);
-    glints.push({ x: gx, y: gy, life: 0, max: rnd(.7, 1.2), s: rnd(5, 10) });
-  }
-  for (let i = glints.length - 1; i >= 0; i--) {
-    const g = glints[i]; g.life += dt; if (g.life >= g.max) { glints.splice(i, 1); continue; }
-    const a = Math.sin(Math.PI * g.life / g.max), r = g.s * (.5 + .5 * a);
-    c.globalAlpha = a; c.fillStyle = '#fff8dc';
-    c.beginPath(); c.moveTo(g.x - r, g.y); c.quadraticCurveTo(g.x, g.y, g.x, g.y - r); c.quadraticCurveTo(g.x, g.y, g.x + r, g.y);
-    c.quadraticCurveTo(g.x, g.y, g.x, g.y + r); c.quadraticCurveTo(g.x, g.y, g.x - r, g.y); c.fill();
-    c.globalAlpha = a * .35; c.beginPath(); c.arc(g.x, g.y, r * .55, 0, 6.283); c.fill();
-  }
-  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-  for (const s of sparks) { if (!s.conf) continue;
-    c.save(); c.translate(s.x, s.y); c.rotate(s.rot); c.scale(1, Math.cos(s.rot * 2.3)); c.globalAlpha = Math.min(1, s.life / s.max * 2);
-    c.fillStyle = s.col; c.fillRect(-s.s, -s.s * .6, s.s * 2, s.s * 1.2); c.restore(); }
-  for (const p of petals) {
-    p.y += p.vy * dt; p.x += Math.sin(t * .9 + p.ph) * 14 * dt; p.rot += p.vr * dt;
-    if (p.y > L.H + 12) { p.y = -12; p.x = rnd(0, L.W); }
-    c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(p.leaf ? .42 : .8 * (.55 + .45 * Math.cos(t * 1.3 + p.ph)), 1); c.globalAlpha = .82;
-    c.fillStyle = p.col; c.beginPath(); c.moveTo(0, -p.s); c.bezierCurveTo(p.s * .95, -p.s * .55, p.s * .7, p.s * .7, 0, p.s); c.bezierCurveTo(-p.s * .7, p.s * .7, -p.s * .95, -p.s * .55, 0, -p.s); c.fill();
-    c.restore();
-  }
-  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'source-over';
 }
 
-/* ---------- light follows a finger; otherwise the sun drifts ---------- */
-const lightNow = { x: 0, y: 0 }, lightTo = { x: 0, y: 0 }; let lastTouch = -10, glow = 1, tNow = 0;
+/* ---------- light and depth follow a finger or the tilt of the phone; left alone, both drift ---------- */
+const lightNow = { x: 0, y: 0 }, lightTo = { x: 0, y: 0 }, par = { x: 0, y: 0 }, parTo = { x: 0, y: 0 };
+let lastTouch = -10, glow = 1, ray = 1, tNow = 0, tStart = -1, tOpen = 0;
 function pointer(e){
   const r = card.getBoundingClientRect();
-  lightTo.x = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1) * .9 + .45;
-  lightTo.y = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1) * .9 + .55;
+  parTo.x = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1); parTo.y = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+  lightTo.x = parTo.x * .9 + .45; lightTo.y = parTo.y * .9 + .55;
   lastTouch = tNow;
 }
 card.addEventListener('pointermove', pointer);
-card.addEventListener('pointerdown', e => {
-  pointer(e);
-  if (!opened || e.target.closest('button,textarea,#msg')) return;
-  const r = card.getBoundingClientRect(); burst(e.clientX - r.left, e.clientY - r.top, 16, 150, false);
-});
+card.addEventListener('pointerdown', pointer);
 let tiltOn = false;
 const tiltNeedsAsk = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
 function onTilt(e){
   if (e.gamma == null || e.beta == null) return;
   tiltOn = true;
-  lightTo.x = clamp(e.gamma / 28, -1, 1) * .9 + .3;
-  lightTo.y = clamp((e.beta - 45) / 28, -1, 1) * .9 + .4;
+  parTo.x = clamp(e.gamma / 28, -1, 1); parTo.y = clamp((e.beta - 45) / 28, -1, 1);
+  lightTo.x = parTo.x * .9 + .3; lightTo.y = parTo.y * .9 + .4;
   lastTouch = tNow;
 }
 function startTilt(){ addEventListener('deviceorientation', onTilt); }
 if (typeof DeviceOrientationEvent !== 'undefined' && !tiltNeedsAsk && !reduce) startTilt();
-let raf = 0, lastTs = 0;
+// the frame holds still. The sheet and the words above the temple lie deeper, so they slide with the stone they sit on
+function applyPar(sx, sy){
+  titleEl.style.transform = sx || sy ? `translate3d(${(sx * -.34).toFixed(2)}px,${(sy * -.34).toFixed(2)}px,0)` : '';
+  panelEl.style.transform = sx || sy ? `translate3d(${(sx * -.475).toFixed(2)}px,${(sy * -.475).toFixed(2)}px,0)` : '';
+}
+const parPx = () => [-par.x * 2.5 * L.c, -par.y * 2.5 * L.c];
+let raf = 0, lastTs = 0, slow = 0, frames = 0, eased = false;
 function tick(ts){
   raf = requestAnimationFrame(tick);
   const t = ts / 1000, dt = Math.min(.05, t - lastTs || .016); lastTs = t; tNow = t;
-  if (t - lastTouch > 2.5) { lightTo.x = reduce ? 0 : .42 * Math.sin(t * .42); lightTo.y = reduce ? 0 : .3 * Math.cos(t * .31); }
+  if (tStart < 0) tStart = t;
+  let seam = 0;
+  if (!opened) {
+    // before the doors part: the light crosses the gold once, and a line of light grows between the leaves
+    const k = clamp((t - tStart) / 2.1, 0, 1);
+    if (t - lastTouch > 2.5 && !reduce) { lightTo.x = -.85 + 1.5 * k; lightTo.y = -.15 + .25 * k; parTo.x = -.5 + .7 * k; parTo.y = .15; }
+    seam = Math.pow(clamp((t - tStart - .7) / 1.3, 0, 1), 2);
+  } else if (t - lastTouch > 2.5) {
+    lightTo.x = reduce ? 0 : .42 * Math.sin(t * .42); lightTo.y = reduce ? 0 : .3 * Math.cos(t * .31);
+    parTo.x = reduce ? 0 : .45 * Math.sin(t * .3 + 1.1); parTo.y = reduce ? 0 : .3 * Math.cos(t * .23);
+  }
   lightNow.x += (lightTo.x - lightNow.x) * .07; lightNow.y += (lightTo.y - lightNow.y) * .07;
-  glow += (1 - glow) * .035;
-  if (glOK) light(t, lightNow.x, lightNow.y, glow, 1);
+  par.x += (parTo.x - par.x) * .05; par.y += (parTo.y - par.y) * .05;
+  glow += (1 - glow) * .03; ray += (1 - ray) * .018;
+  const [sx, sy] = reduce ? [0, 0] : parPx();
+  if (glOK) {
+    if (opened) light(sets.temple, t, lightNow.x, lightNow.y, glow, ray, 0, sx, sy);
+    else light(sets.door, t, lightNow.x, lightNow.y, 1, 0, seam, sx, sy);
+  }
+  if (opened) applyPar(sx, sy);
   stepFx(dt, t);
+  // a phone that cannot keep up gets a lighter picture, once
+  if (glOK && opened && !eased && t - tOpen > 4.5) {
+    frames++; if (dt > .026) slow++;
+    if (frames >= 60) { eased = true; if (slow > 30 && scale > 2) { sizeGL(2); rebake(); } }
+  }
 }
 document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(tick); });
 glc.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; card.classList.add('nogl'); });
-glc.addEventListener('webglcontextrestored', () => { if (initGL()) { card.classList.remove('nogl'); sizeGL(dpr); paintDoors(); bake(0); } });
+glc.addEventListener('webglcontextrestored', () => { sets.door = sets.temple = null; if (initGL()) { card.classList.remove('nogl'); sizeGL(dpr); rebake(); } });
 
-/* ---------- opening ---------- */
+/* ---------- opening: the leaves are a still of the lit doors taken this instant, so nothing jumps when they start to swing ---------- */
 function openCard(){
-  if (opened) return; opened = true;
-  doors.classList.add('open'); card.classList.add('opened'); glow = 1.35;
-  const W = L.W, H = L.H;
-  setTimeout(() => burst(W * .5, H * .46, 90, 420, true), 380);
-  setTimeout(() => burst(W * .25, H * .3, 46, 250, false), 900);
-  setTimeout(() => burst(W * .76, H * .26, 46, 250, false), 1250);
-  setTimeout(() => burst(W * .5, H * .2, 60, 300, false), 1700);
-  setTimeout(addPetals, 1500);
-  setTimeout(() => { doors.style.display = 'none'; }, 3000);
-  setTimeout(() => card.classList.add('ready'), mode === 'write' ? 1900 : 4200);
+  if (opened) return;
+  if (glOK && sets.door) {
+    const [sx, sy] = reduce ? [0, 0] : parPx();
+    light(sets.door, tNow, lightNow.x, lightNow.y, 1, 0, .25, sx, sy);
+    const s = glc.width / L.W, I = L.I, w = (I[2] - I[0]) / 2, h = I[3] - I[1];
+    leaves.forEach((cv, k) => { cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+      cv.getContext('2d').drawImage(glc, Math.round((I[0] + k * w) * s), Math.round(I[1] * s), cv.width, cv.height, 0, 0, cv.width, cv.height); });
+  }
+  opened = true; tOpen = tNow;
+  doors.classList.add('open'); card.classList.add('opened'); glow = 1.15; ray = 1.4;
+  // the eye is carried in: the view leans one way as the leaves part, then settles
+  if (!reduce && tNow - lastTouch > 2.5) { parTo.x = .75; parTo.y = -.45; lightTo.x = .5; lightTo.y = -.2; lastTouch = tNow - 1.3; }
+  setTimeout(() => { doors.style.display = 'none'; dropSet('door'); }, 3200);
+  setTimeout(() => { card.classList.add('ready'); moreMark(); }, 3800);
 }
 doors.addEventListener('click', openCard);
-$('#seal').addEventListener('click', e => { e.stopPropagation(); openCard(); });
+sealEl.addEventListener('click', e => { e.stopPropagation(); openCard(); });
 doors.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); } });
-
-/* ---------- writing ---------- */
-if (mode === 'write') {
-  editEl.value = text;
-  editEl.addEventListener('input', () => { store.set('gm.draft', editEl.value); fitMessage(); });
-  editEl.addEventListener('blur', () => scrollTo(0, 0));
-}
-const cardLink = () => location.origin + location.pathname + '#m=' + enc(text.trim());
 
 /* ---------- the picture she can keep ---------- */
 async function makePicture(){
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   const S = Math.min(3, 2700 / L.H), cr = card.getBoundingClientRect();
   const out = document.createElement('canvas'), x = out.getContext('2d');
-  if (glOK) { sizeGL(S); bake(0); light(2.2, 0, 0, 1, 1); out.width = glc.width; out.height = glc.height; x.drawImage(glc, 0, 0); sizeGL(dpr); bake(0); }
+  if (glOK) { sizeGL(S); rebake(); light(sets.temple, 2.2, 0, 0, 1, 1, 0, 0, 0); out.width = glc.width; out.height = glc.height; x.drawImage(glc, 0, 0); sizeGL(dpr); rebake(); }
   else { out.width = Math.round(L.W * S); out.height = Math.round(L.H * S); x.fillStyle = '#0a1f5c'; x.fillRect(0, 0, out.width, out.height);
     x.fillStyle = '#fff'; x.fillRect(L.P[0] * S, L.P[1] * S, (L.P[2] - L.P[0]) * S, (L.P[3] - L.P[1]) * S); }
-  card.classList.add('still');
+  card.classList.add('still'); applyPar(0, 0);
   const fs0 = card.style.getPropertyValue('--fs'), top0 = msgEl.scrollTop; msgEl.scrollTop = 0;
-  for (let f = parseFloat(fs0) || 16; f > 8 && msgEl.scrollHeight > msgEl.clientHeight + 1; f -= .5) card.style.setProperty('--fs', f + 'px');
+  for (let f = parseFloat(fs0) || 15; f > 8 && msgEl.scrollHeight > msgEl.clientHeight + 1; f -= .5) card.style.setProperty('--fs', f + 'px');
   const pr = panelEl.getBoundingClientRect();
   for (const el of card.querySelectorAll('#title .ch, #title .w, #msg .w')) {
     const r = el.getBoundingClientRect(); if (!r.width) continue;
     if (el.closest('#msg') && (r.bottom > pr.bottom + 1 || r.top < pr.top - 1)) continue;
+    if (glOK && el.classList.contains('ch')) continue;   // her name in gold is already in the picture
     const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) * S;
     x.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; x.textBaseline = 'alphabetic';
     const tm = x.measureText(el.textContent), asc = tm.fontBoundingBoxAscent || fs * .8, desc = tm.fontBoundingBoxDescent || fs * .22;
@@ -741,7 +850,8 @@ async function makePicture(){
       x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 3 * S; x.shadowOffsetY = 1.5 * S; x.fillStyle = g;
     } else {
       const onStone = !!el.closest('#title');
-      x.shadowColor = onStone ? 'rgba(0,0,0,.6)' : 'transparent'; x.shadowBlur = onStone ? 2 * S : 0; x.shadowOffsetY = onStone ? S : 0; x.fillStyle = cs.color;
+      x.shadowColor = onStone ? 'rgba(4,16,46,.95)' : 'transparent'; x.shadowBlur = onStone ? 5 * S : 0; x.shadowOffsetY = onStone ? S : 0; x.fillStyle = cs.color;
+      if (onStone) x.fillText(el.textContent, left, base);   // twice: the dark halo these lines have on screen
     }
     x.fillText(el.textContent, left, base);
   }
@@ -796,25 +906,9 @@ function menuSheet(){
     if (!standalone()) btn('Keep this card on my phone', keepSheet);
     if (tiltNeedsAsk && !tiltOn) btn('Let the light follow my phone', () => {
       DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') startTilt(); }).catch(() => {}); closeSheet(); });
-    if (store.get('gm.draft')) btn('Change the message', () => { location.hash = '#write'; }, 'quiet');
-  });
-}
-function sendSheet(){
-  text = editEl.value;
-  if (!text.trim()) { openSheet((add) => { add('h2', 'Write your message first'); add('p', 'Tap the white space in the middle of the card and write to her. Then tap Send to Mama.'); }); return; }
-  const link = cardLink();
-  openSheet((add, btn) => {
-    add('h2', 'Her card is ready');
-    add('p', 'This link is her card, with your message inside it. Send it to her.');
-    if (navigator.share) btn('Send the link', async () => { try { await navigator.share({ title: 'Happy Birthday, Greek Mama', url: link }); } catch (e) {} }, 'main');
-    btn('Copy the link', async b => { try { await navigator.clipboard.writeText(link); b.textContent = 'Copied'; } catch (e) { prompt('Copy this link', link); } }, navigator.share ? '' : 'main');
-    btn('See it the way she will', () => { location.hash = '#m=' + enc(text.trim()); });
-    btn('Save the card as a picture', pictureSheet);
-    add('p', 'To make it an app on her phone: open the link in Safari, tap Share (it may be behind the three dots), then Add to Home Screen.', 'note');
   });
 }
 $('#menuBtn').addEventListener('click', menuSheet);
-$('#sendBtn').addEventListener('click', sendSheet);
 
 /* ---------- start ---------- */
 initGL();
@@ -823,13 +917,10 @@ raf = requestAnimationFrame(tick);
 // the doors open on their own once she is looking; a tap opens them sooner
 (function autoOpen(){
   if (document.hidden) { document.addEventListener('visibilitychange', autoOpen, { once: true }); return; }
-  setTimeout(openCard, 2000);
+  setTimeout(openCard, 2100);
 })();
 let rz = 0;
-addEventListener('resize', () => {
-  if (document.activeElement === editEl && innerWidth === L.W) return;   // a keyboard, not a new screen
-  clearTimeout(rz); rz = setTimeout(rebuild, 120);
-});
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(rebuild, 120); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__card = { makePicture, openCard, layout: () => L };

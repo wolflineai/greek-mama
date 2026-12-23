@@ -1,6 +1,5 @@
 # Greek Mama
 
-A birthday card that opens like an app. The message is not stored here: it travels inside the link, after the `#`.
+A birthday card that opens like an app. Rocco's letter to his mother is built into the page: no link, screen or saved setting can change it. To change a word, edit `LETTER` in `index.html`.
 
-- Write a message: open the page with `#write` at the end.
 - Fonts: Cinzel and Cormorant Garamond, both under the SIL Open Font License.
