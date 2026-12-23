@@ -143,7 +143,7 @@ body.sheet-on .sheet{transform:translate(-50%,0)}
       <div id="msg" aria-live="polite"></div>
       <textarea id="edit" maxlength="1500" autocapitalize="sentences" spellcheck="true" aria-label="Your message to Greek Mama" placeholder="Tap here and write your message to Greek Mama."></textarea>
     </div>
-    <button id="menuBtn" class="ctl" aria-label="Save the card, keep it, or play Happy Birthday">
+    <button id="menuBtn" class="ctl" aria-label="Save the card or keep it on your phone">
       <svg viewBox="0 0 24 24" fill="none" stroke="#2a1a02" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
     </button>
     <button id="sendBtn" class="ctl">Send to Mama</button>
@@ -652,89 +652,6 @@ function stepFx(dt, t){
   c.globalAlpha = 1;
 }
 
-/* ---------- the song: Happy Birthday as a new-jack-swing track, every sound made here, no recording ---------- */
-const Song = (() => {
-  let ctx = null, live = null, until = 0;
-  const BPM = 104, beat = 60 / BPM, sd = beat / 4, SWING = .3, BARS = 10;
-  const F = n => 440 * Math.pow(2, (n - 69) / 12);
-  // melody in 4/4: [bar, sixteenth, note, length in beats]
-  const MEL = [[0,12,67,.6],[0,15,67,.3],[1,0,69,1],[1,4,67,1],[1,8,72,2],[2,0,71,3],[2,12,67,.6],[2,15,67,.3],
-    [3,0,69,1],[3,4,67,1],[3,8,74,2],[4,0,72,3],[4,12,67,.6],[4,15,67,.3],
-    [5,0,79,1],[5,4,76,1],[5,8,72,2],[6,0,71,1],[6,4,69,2],[6,12,77,.6],[6,15,77,.3],
-    [7,0,76,1],[7,4,72,1],[7,8,74,2],[8,0,72,4]];
-  const CH = { C: [60,64,67,74], Gs: [55,60,62,65], G9: [55,59,62,65,69], Cm9: [60,64,67,71,74], C7: [60,64,67,70], F: [53,57,60,64,67], CG: [55,60,64,67], G7: [55,59,62,65], C69: [60,64,67,69,74] };
-  const HARM = [['C',36],['C',36],['G9',43],['Gs',43],['Cm9',36],['C7',36],['F',41],['CG',43],['C69',36]];
-  function build(ac, t0){
-    const out = ac.createGain(); out.gain.value = .54;
-    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16;
-    out.connect(comp); comp.connect(ac.destination);
-    const sr = ac.sampleRate, il = Math.floor(sr * .9), ir = ac.createBuffer(2, il, sr);
-    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < il; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / il, 2.6); }
-    const verb = ac.createConvolver(); verb.buffer = ir; const wet = ac.createGain(); wet.gain.value = .42; verb.connect(wet); wet.connect(out);
-    const nb = ac.createBuffer(1, sr, sr), nd = nb.getChannelData(0); for (let i = 0; i < sr; i++) nd[i] = Math.random() * 2 - 1;
-    const T = (bar, step) => t0 + bar * 4 * beat + step * sd + (step % 2 ? sd * SWING : 0);
-    const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
-    function noise(t, dur, type, freq, peak){ const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = nb; src.loop = true;
-      f.type = type; f.frequency.value = freq; f.Q.value = .8; env(g, t, .001, peak, dur); src.connect(f); f.connect(g); g.connect(out); src.start(t, Math.random() * .5); src.stop(t + dur + .05); }
-    function kick(t, v){ const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(48, t + .11);
-      env(g, t, .002, .95 * v, .26); o.connect(g); g.connect(out); o.start(t); o.stop(t + .36); noise(t, .02, 'highpass', 3000, .16 * v); }
-    function snare(t, v){ noise(t, .17, 'bandpass', 1900, .6 * v); noise(t, .11, 'highpass', 5200, .28 * v);
-      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(235, t); o.frequency.exponentialRampToValueAtTime(165, t + .08);
-      env(g, t, .001, .4 * v, .1); o.connect(g); g.connect(out); o.start(t); o.stop(t + .2);
-      if (v > .6) {                                  // the gate: a loud room that is cut off instead of fading
-        const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g2 = ac.createGain(); src.buffer = nb; src.loop = true; f.type = 'lowpass'; f.frequency.value = 4200;
-        g2.gain.setValueAtTime(.0001, t); g2.gain.linearRampToValueAtTime(.25, t + .012); g2.gain.setValueAtTime(.22, t + .2); g2.gain.linearRampToValueAtTime(.0001, t + .235);
-        src.connect(f); f.connect(g2); g2.connect(out); src.start(t, .3); src.stop(t + .3); } }
-    const hat = (t, v, open) => noise(t, open ? .2 : .035, 'highpass', 8200, .15 * v);
-    function bass(t, n, dur){ const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), g2 = ac.createGain();
-      o.type = 'sawtooth'; o.frequency.value = F(n); o2.frequency.value = F(n); f.type = 'lowpass'; f.Q.value = 5;
-      f.frequency.setValueAtTime(1200, t); f.frequency.exponentialRampToValueAtTime(260, t + .16);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.42, t + .008); g.gain.setValueAtTime(.42, t + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      g2.gain.value = .9; o.connect(f); f.connect(g); o2.connect(g2); g2.connect(g); g.connect(out); o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05); }
-    function stab(t, notes, dur, v){ const f = ac.createBiquadFilter(), g = ac.createGain(), send = ac.createGain(); f.type = 'lowpass'; f.Q.value = 1.2;
-      f.frequency.setValueAtTime(4200, t); f.frequency.exponentialRampToValueAtTime(900, t + dur); env(g, t, .004, .075 * v, dur);
-      f.connect(g); g.connect(out); send.gain.value = .5; g.connect(send); send.connect(verb);
-      for (const n of notes) for (const det of [-9, 9]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = F(n); o.detune.value = det; o.connect(f); o.start(t); o.stop(t + dur + .05); } }
-    function keys(t, n, dur, v){                     // electric-piano bell: one sine bending another
-      const c = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain(), send = ac.createGain(), f = F(n);
-      c.frequency.value = f; m.frequency.value = f * 2; mg.gain.setValueAtTime(f * 2.2, t); mg.gain.exponentialRampToValueAtTime(f * .25, t + .35); m.connect(mg); mg.connect(c.frequency);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3 * v, t + .006); g.gain.exponentialRampToValueAtTime(.13 * v, t + Math.min(.4, dur));
-      g.gain.setValueAtTime(.13 * v, t + dur); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .22);
-      c.connect(g); g.connect(out); send.gain.value = .35; g.connect(send); send.connect(verb); c.start(t); m.start(t); c.stop(t + dur + .3); m.stop(t + dur + .3); }
-    for (let bar = 0; bar < 9; bar++) {
-      const [name, root] = HARM[bar], chord = CH[name];
-      for (const st of [0, 3, 7, 8, 10]) kick(T(bar, st), st === 0 ? 1 : .8);
-      snare(T(bar, 4), 1); snare(T(bar, 12), 1); if (bar % 2) snare(T(bar, 15), .35); if (bar === 4 || bar === 8) { snare(T(bar, 10), .4); snare(T(bar, 11), .5); }
-      for (let st = 0; st < 16; st++) hat(T(bar, st), [.9, .35, .6, .35][st % 4], st === 14 && bar % 2 === 0);
-      for (const [st, len, oct] of [[0, 3, 0], [3, 1, 0], [7, 1, 0], [8, 2, 0], [10, 2, 0], [14, 2, 12]]) bass(T(bar, st), root + oct, len * sd * .95);
-      const second = bar === 7 ? CH.G7 : chord;       // bar 7 turns to G on the way home
-      for (const [st, v] of [[3, .8], [6, 1], [10, .8], [14, 1]]) stab(T(bar, st), st >= 8 ? second : chord, .16, v);
-      keys(T(bar, 0), chord[0] - 12, 3.4 * beat, .45);
-    }
-    for (const [bar, st, n, len] of MEL) { const t = T(bar, st); keys(t, n, len * beat * .92, 1); keys(t, n + 12, len * beat * .92, .28); }
-    const tEnd = T(9, 0); kick(tEnd, 1); stab(tEnd, CH.C69, 1.6, 1.5); keys(tEnd, 84, 2, .7); noise(tEnd, 1.4, 'highpass', 6000, .2); bass(tEnd, 36, 1.4);
-    return { out, end: tEnd + 2.4 };
-  }
-  function play(){
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); }
-    if (ctx.state !== 'running') ctx.resume().catch(() => {});
-    stop();
-    live = build(ctx, ctx.currentTime + .2); until = live.end;
-  }
-  function stop(){ if (live) { try { live.out.disconnect(); } catch (e) {} live = null; } until = 0; }
-  // renders the whole track silently and measures it; used to check levels without ears
-  async function measure(){
-    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 44100, ac = new OC(2, sr * 26, sr);
-    const b = build(ac, .1), buf = await ac.startRendering(), d = buf.getChannelData(0);
-    let peak = 0, clipped = 0; const rms = [];
-    for (let w = 0; w < 13; w++) { let sum = 0; for (let i = w * 2 * sr; i < (w + 1) * 2 * sr; i++) { const v = d[i]; sum += v * v; const a = Math.abs(v); if (a > peak) peak = a; if (a >= .999) clipped++; } rms.push(+Math.sqrt(sum / (2 * sr)).toFixed(3)); }
-    return { seconds: +(b.end).toFixed(1), peak: +peak.toFixed(3), clipped, rmsEvery2s: rms };
-  }
-  document.addEventListener('visibilitychange', () => { if (!ctx) return; (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
-  return { play, stop, measure, get playing(){ return !!ctx && ctx.currentTime < until; } };
-})();
-
 /* ---------- light follows a finger; otherwise the sun drifts ---------- */
 const lightNow = { x: 0, y: 0 }, lightTo = { x: 0, y: 0 }; let lastTouch = -10, glow = 1, tNow = 0;
 function pointer(e){
@@ -877,8 +794,6 @@ function menuSheet(){
     add('h2', 'Happy Birthday, Greek Mama');
     btn('Save the card as a picture', pictureSheet, 'main');
     if (!standalone()) btn('Keep this card on my phone', keepSheet);
-    if (Song.playing) btn('Stop the music', () => { Song.stop(); closeSheet(); });
-    else btn('Play Happy Birthday', () => { Song.play(); closeSheet(); });
     if (tiltNeedsAsk && !tiltOn) btn('Let the light follow my phone', () => {
       DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') startTilt(); }).catch(() => {}); closeSheet(); });
     if (store.get('gm.draft')) btn('Change the message', () => { location.hash = '#write'; }, 'quiet');
@@ -917,7 +832,7 @@ addEventListener('resize', () => {
 });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__card = { makePicture, openCard, layout: () => L, measureSong: Song.measure };
+window.__card = { makePicture, openCard, layout: () => L };
 })();
 </script>
 </body>
